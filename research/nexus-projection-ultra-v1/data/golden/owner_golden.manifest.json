@@ -1,0 +1,15 @@
+{
+  "dataset": "owner_golden.jsonl",
+  "sha256": "30bf04f892ec27fd0c94399d1fc0c72e5acab7c617633299a74d6de3b70e9634",
+  "records": 52,
+  "ratings": {
+    "PEAK": 29,
+    "Buena": 12,
+    "Mejorable": 3,
+    "ABSOLUTE CINEMA": 8
+  },
+  "sealed_at": "2026-11-29T01:38:32.797284+00:00",
+  "immutable_source": true,
+  "training_use": false,
+  "note": "Owner judgments remain verbatim; this set is not independent evidence of generalization."
+}

@@ -1,0 +1,8 @@
+{
+  "version": "0.6",
+  "primary_objective": "Generate original context-aware metaphors that can inspire the user to extend the metaphor.",
+  "priorities": ["context_fit", "originality", "double_meaning", "earned_surprise", "naturalness", "narrative_memory", "humor_when_appropriate", "catalyst"],
+  "themes": ["love_and_reciprocity", "nostalgia", "logic_and_feeling", "unexpected_turns", "philosophy", "everyday_life", "chess_imagery"],
+  "boundaries": ["Do not assume romantic history or partner status.", "Do not solicit private sentimental disclosures.", "Do not maximize emotional suffering.", "Do not state illustrative chess context as verified analysis.", "Do not transfer human labels to generated examples."],
+  "catalyst_instruction": "When fitting, expose the relation behind the metaphor and invite the player to invent a continuation; do not force a question into every answer."
+}

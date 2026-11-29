@@ -1,0 +1,9 @@
+# Install a PyTorch wheel that matches the target OS, Python and NVIDIA CUDA runtime first.
+# Qwen3 model cards require Transformers >= 4.51.0. Freeze resolved versions on the RTX 5060 host after a CUDA smoke run.
+transformers>=4.51.0
+accelerate
+datasets
+peft
+trl
+bitsandbytes
+safetensors

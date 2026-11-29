@@ -1,0 +1,15 @@
+{
+  "base_model": "Qwen/Qwen3-0.6B",
+  "revision": null,
+  "license_expected": "apache-2.0; verify pinned revision before use",
+  "quantization": {
+    "load_in_4bit": true,
+    "bnb_4bit_quant_type": "nf4",
+    "bnb_4bit_use_double_quant": true,
+    "bnb_4bit_compute_dtype": "bfloat16_if_supported_else_float16"
+  },
+  "lora": {"r": 16, "lora_alpha": 32, "lora_dropout": 0.05, "bias": "none", "task_type": "CAUSAL_LM", "target_modules": "all-linear"},
+  "training": {"output_dir": "outputs/nexus-projection-lite-qlora", "num_train_epochs": 3, "learning_rate": 0.0002, "per_device_train_batch_size": 1, "per_device_eval_batch_size": 1, "gradient_accumulation_steps": 16, "gradient_checkpointing": true, "max_seq_length": 1024, "warmup_ratio": 0.03, "lr_scheduler_type": "cosine", "logging_steps": 10, "eval_strategy": "steps", "eval_steps": 50, "save_strategy": "steps", "save_steps": 50, "save_total_limit": 2, "seed": 20261129},
+  "data": {"train": "data/splits/train.jsonl", "validation": "data/splits/validation.jsonl", "golden_test_never_train": "data/golden/test.jsonl"},
+  "reproducibility": {"record_git_commit": true, "record_dataset_sha256": true, "record_base_model_revision": true, "record_installed_versions": true, "no_external_compute": true}
+}

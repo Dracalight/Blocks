@@ -1,0 +1,29 @@
+{
+  "archive_name": "NEXUS_Projection_Ultra_Seed_R1-R6(1).zip",
+  "archive_sha256": "6f86a2e759fd33f38faab483457852058d132a2daa2c6378de6470702039f783",
+  "archive_bytes": 5655,
+  "source_jsonl": "original/owner_ratings_r1_r6.jsonl",
+  "source_jsonl_sha256": "8ea178d236afa613c64fb072b2ca9d2eb8e4ce117ae5885c4bb0a1a06182b8a7",
+  "source_jsonl_bytes": 19635,
+  "importer": "tools/import_seed.py",
+  "owner_record_count": 52,
+  "owner_rating_counts": {
+    "PEAK": 29,
+    "Buena": 12,
+    "Mejorable": 3,
+    "ABSOLUTE CINEMA": 8
+  },
+  "human_ratings_modified": false,
+  "raw_source_bytes_preserved": true,
+  "absolute_cinema_reference_ids": [
+    "R5-004",
+    "R5-006",
+    "R5-007",
+    "R6-001",
+    "R6-002",
+    "R6-003",
+    "R6-004",
+    "R6-005"
+  ],
+  "chess_contexts": "illustrative; not verified with Stockfish"
+}

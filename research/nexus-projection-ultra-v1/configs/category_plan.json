@@ -1,0 +1,14 @@
+{
+  "target_candidates": 1000,
+  "categories": {
+    "chess_emotional": 400,
+    "love_reciprocity": 250,
+    "nostalgia": 100,
+    "projection_battle": 100,
+    "everyday": 75,
+    "philosophy_growth": 50,
+    "behavior_boundaries": 25
+  },
+  "candidate_label": {"source_type": "generated", "human_rating": null, "review_status": "unreviewed"},
+  "safety": "Do not request or infer private sentimental disclosures. Keep romance fictional/general unless the user supplied the current scene."
+}

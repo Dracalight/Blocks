@@ -1,0 +1,1 @@
+No generated candidates were produced in this run because this execution environment has no PyTorch or GPU. Run the offline local generation pipeline after installing a local Qwen3 model. Model-generated examples remain unrated and carry generated provenance until independently reviewed.

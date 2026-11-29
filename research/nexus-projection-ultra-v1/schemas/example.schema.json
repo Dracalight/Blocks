@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dracalight.github.io/Blocks/nexus-projection/example.schema.json",
+  "title": "NEXUS Projection record",
+  "type": "object",
+  "required": ["id", "context", "response", "category", "source_type", "review_status"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "context": {"type": "string", "minLength": 1},
+    "response": {"type": "string", "minLength": 1},
+    "category": {"type": "string", "enum": ["chess_emotional", "love_reciprocity", "nostalgia", "projection_battle", "everyday", "philosophy_growth", "behavior_boundaries", "other"]},
+    "scenario_family": {"type": "string", "minLength": 1},
+    "source_type": {"type": "string", "enum": ["owner_seed", "generated", "human_authored", "external_licensed"]},
+    "source_ref": {"type": ["string", "null"]},
+    "source_hash": {"type": ["string", "null"]},
+    "human_rating": {"type": ["string", "null"], "enum": ["ABSOLUTE CINEMA", "PEAK", "Buena", "Mejorable", null]},
+    "review_status": {"type": "string", "enum": ["owner_original", "unreviewed", "reviewed", "rejected"]},
+    "rating_provenance": {"type": ["string", "null"]},
+    "chess_claim_status": {"type": "string", "enum": ["not_applicable", "illustrative", "verified"]},
+    "fen": {"type": ["string", "null"]},
+    "pgn": {"type": ["string", "null"]},
+    "engine_evidence": {"type": ["object", "null"]},
+    "tags": {"type": "array", "items": {"type": "string"}},
+    "created_at": {"type": ["string", "null"]},
+    "language": {"type": "string", "default": "es"}
+  },
+  "allOf": [
+    {"if": {"properties": {"source_type": {"const": "generated"}}, "required": ["source_type"]}, "then": {"properties": {"human_rating": {"type": "null"}, "rating_provenance": {"type": "null"}, "review_status": {"enum": ["unreviewed", "reviewed", "rejected"]}}}},
+    {"if": {"properties": {"chess_claim_status": {"const": "verified"}}, "required": ["chess_claim_status"]}, "then": {"required": ["fen", "engine_evidence"]}}
+  ],
+  "additionalProperties": true
+}
