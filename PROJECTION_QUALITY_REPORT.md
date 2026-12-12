@@ -27,3 +27,5 @@ La prueba confirma inferencia reproducible y devuelve **FAIL** para la calidad d
 [Datos y latencias de los 150 casos](results/v3-neural-benchmark.json) · [Ejecución de CI](https://github.com/Dracalight/Blocks/actions/runs/48946380839)
 
 La auditoría independiente revisó las 23 salidas admitidas y 15 descartadas. Entre las admitidas, identificó seis descripciones repetidas de una captura hipotética correcta y un jaque descrito correctamente. Detectó que el evento 109 ubica cxd5 en la primera jugada aunque ocurrió en la séptima media jugada. El evento 110 mezcla Nd6 con un recuerdo anterior. Ninguna de las diez salidas admitidas que tenían un recuerdo distante lo relacionó correctamente. SmolLM2 queda identificado como modelo de diagnóstico y el modo Procedural permanece activo durante la partida.
+
+La revisión posterior incorporó recuerdos comprobados al modo procedural. La comparación de 150 eventos conserva el baseline original para mantener constantes las entradas y las versiones evaluadas. La nueva rama procedural de recuerdo tiene cobertura unitaria y su calidad comparativa sigue **NOT_RUN**.

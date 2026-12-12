@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { narrativeContext, projectionIsProse, projectionPrompt, unsupportedNotation } from '../app/narrative.js'
+import { project } from '../app/analyzer.js'
 import { ResourceScheduler } from '../app/resource-scheduler.js'
 import { readFile } from 'node:fs/promises'
 
@@ -20,6 +21,8 @@ test('memoria enlaza hechos distantes y conserva las jugadas exactas', () => {
   assert.equal(projectionIsProse('Jugada actual: la dama volvió al centro.'), false)
   assert.deepEqual(unsupportedNotation('Con Qxd5 y Qe5+ la dama volvió al centro.', context), [])
   assert.deepEqual(unsupportedNotation('Tras Qxf7# volvió la dama.', context), ['Qxf7#'])
+  assert.match(project(current, 'Filósofo', 6, 2, context), /Hace 33 medias jugadas se jugó Qxd5\. Ahora, Qe5\+/)
+  assert.equal(project(current, 'Silencioso', 6, 2, context), '')
 })
 
 test('el coordinador cancela el trabajo anterior y descarta sesiones obsoletas', async () => {

@@ -11,3 +11,7 @@ El manifiesto solo publica modelos bloqueados a un commit con licencia, tamaños
 GitHub Actions procesó SmolLM2-360M-Instruct q4 en Chrome 158 Linux con WASM de un hilo. La revisión del modelo es `a10cc1512eabd3dde888204e902eca88bddb4951` y el total de descarga verificada es de 390052544 bytes. La generación de prueba tardó 7538 ms con red y 7553 ms tras recargar y volver a cargar desde la caché sin red. Hubo seis generaciones de contexto sin salida vacía. Las seis copiaron el encabezado del JSON del ensayo inicial. Verificar inferencia fue PASS y la calidad de esa muestra fue FAIL. El filtro de la aplicación mantiene Procedural cuando una salida no supera la validación sintáctica o cita notación incompatible con su contexto. La semántica sigue sujeta a revisión.
 
 [Evidencia de ejecución](https://github.com/Dracalight/Blocks/actions/runs/48945794422) · [Respuestas y latencias](results/v3-neural-chromium.json)
+
+## Alternativas multilingües
+
+La última corrida comprobó revisiones de los exports ONNX Qwen2.5-0.5B de ONNX Community y Mozilla y Qwen3-0.6B de ONNX Community. Para los candidatos accesibles, el SHA resolvió correctamente. Los metadatos y el encabezado exacto del README no aportaron la confirmación Apache-2.0 exigida por el bloqueo del catálogo. Los candidatos quedaron **BLOCKED** en el paso de verificación de licencia y no se incorporaron al juego. La inferencia y la calidad en esos exports quedan **NOT_RUN**. [Resultado de verificación](https://github.com/Dracalight/Blocks/actions/runs/48947324092)

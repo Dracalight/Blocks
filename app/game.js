@@ -114,8 +114,8 @@ function comment({row,fen}, token){
  const mode=$('mode').value
  if(mode==='Silencioso'||rows.length%Number($('frequency').value))return
  const intensity=Number($('intensity').value), length=$('length').value
- showSpeech(project(row,mode,rows.length,intensity),'Procedural')
  const context=narrativeContext(rows,row,fen,game.history().slice(0,row.ply))
+ showSpeech(project(row,mode,rows.length,intensity,context),'Procedural')
  if($('provider').value==='Modelo local'&&neural.ready&&neural.projectionEligible){
   scheduler.background(async signal=>{
    const phrase=await neural.generate(projectionPrompt(context,{mode,intensity,length}),length==='Breve'?32:48)
