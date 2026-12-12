@@ -1,4 +1,6 @@
-const cacheName = 'nexus-mittens-v3-05'
+const cacheName = 'nexus-mittens-v3-06'
+const engineCache = 'nexus-stockfish-19.0.1'
+const runtimeCache = 'nexus-browser-runtime-4.3.2-1'
 const files = [
   './', './index.html', './style.css', './game.js', './chess.js', './engine.js', './analyzer.js',
   './hardware.js', './neural-runtime.js', './resource-scheduler.js', './narrative.js',
@@ -51,11 +53,27 @@ self.addEventListener('fetch', event => {
     return
   }
   event.respondWith((async () => {
-    const cache = await caches.open(cacheName)
-    const cached = await cache.match(request)
+    const engineAsset = /^engine\/stockfish-19(?:-single)?\./.test(path)
+    const runtimeAsset = path.startsWith('vendor/')
+    const cache = await caches.open(engineAsset ? engineCache : runtimeAsset ? runtimeCache : cacheName)
+    const shellNavigation = request.mode === 'navigate' && (path === '' || path === 'index.html')
+    const cached = await cache.match(request, { ignoreSearch: shellNavigation })
+    if (path === 'model-manifest.json') {
+      try {
+        const response = await fetch(request, { cache: 'no-cache' })
+        if (response.ok) {
+          event.waitUntil(cache.put(request, response.clone()).catch(() => {}))
+          return response
+        }
+        if (!cached) return response
+      } catch (error) {
+        if (!cached) throw error
+      }
+      return cached
+    }
     if (cached) return cached
     const response = await fetch(request)
-    if (response.ok && /^(?:vendor\/|engine\/stockfish-19(?:-single)?\.)/.test(path)) {
+    if (response.ok && (engineAsset || runtimeAsset)) {
       event.waitUntil(cache.put(request, response.clone()).catch(() => {}))
     }
     return response

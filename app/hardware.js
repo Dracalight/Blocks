@@ -10,7 +10,14 @@ export async function inspectHardware() {
     logicalCores: navigator.hardwareConcurrency || null, storage: null, tier: 0, profile: 'Universal',
     notes: []
   }
-  try { result.wasm.simd = WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,26,11])) } catch {}
+  try {
+    // WebAssembly function returning i8x16.splat(0).
+    const simdProbe = new Uint8Array([
+      0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123,
+      3, 2, 1, 0, 10, 8, 1, 6, 0, 65, 0, 253, 15, 11
+    ])
+    result.wasm.simd = WebAssembly.validate(simdProbe)
+  } catch {}
   try {
     if (navigator.storage?.estimate) {
       const { quota, usage } = await navigator.storage.estimate()

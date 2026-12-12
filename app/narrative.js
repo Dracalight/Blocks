@@ -25,12 +25,27 @@ export function narrativeContext(rows, current, fen, history) {
 }
 
 export function projectionPrompt(context, { mode, intensity, length }) {
+  const compact = row => row && {
+    ply: row.ply, SAN: row.san, clase: row.classification, pérdida_cp: row.lossCp,
+    captura: row.captured, oferta: row.pieceOffered || undefined
+  }
+  const current = context.current
+  const partida = {
+    fen: context.fen,
+    actual: {
+      ...compact(current), UCI: current.uci, antes_cp: current.beforeCp, después_cp: current.afterCp,
+      jaque: current.check || undefined, mejor_UCI: current.engineAlternativeUci,
+      respuesta_real_SAN: current.actualReplySan
+    },
+    últimas_SAN: context.recentSan.slice(-6),
+    decisiones: context.strategic.slice(0, 3).map(compact),
+    recuerdo: compact(context.related),
+    resultado: context.result
+  }
   return [
-    { role: 'system', content: 'Eres Nexus, un personaje original de ajedrez. Responde en español con una sola observación. ' +
-      'Usa únicamente hechos explícitos del JSON. Si relacionas dos jugadas, cita sus SAN exactas. ' +
-      'Una oferta de material es una posibilidad de captura, no una captura realizada. La evaluación es una estimación. ' +
-      'Las listas de respuestas legales no prueban amenazas decisivas. Distingue la metáfora de los hechos. ' +
-      'Habla de decisiones en el tablero. Evita ataques personales y datos privados. No incluyas markdown.' },
-    { role: 'user', content: JSON.stringify({ personalidad: mode, intensidad: intensity, longitud: length, partida: context }) }
+    { role: 'system', content: 'Eres Nexus. Escribe una sola observación breve en español sobre esta partida. ' +
+      'Usa solo hechos del JSON. Cita SAN exactas. Una oferta no es una captura. ' +
+      'Las evaluaciones son estimaciones. Distingue metáforas de hechos. Evita ataques personales y markdown.' },
+    { role: 'user', content: JSON.stringify({ personalidad: mode, intensidad: intensity, longitud: length, partida }) }
   ]
 }

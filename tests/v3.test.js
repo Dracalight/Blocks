@@ -14,7 +14,7 @@ test('memoria enlaza hechos distantes y conserva las jugadas exactas', () => {
   assert.equal(context.current.uci, 'e4e5')
   assert.equal(context.immediate.length, 3)
   const [, user] = projectionPrompt(context, { mode: 'Filósofo', intensity: 2, length: 'Breve' })
-  assert.equal(JSON.parse(user.content).partida.related.san, 'Qxd5')
+  assert.equal(JSON.parse(user.content).partida.recuerdo.SAN, 'Qxd5')
 })
 
 test('el coordinador cancela el trabajo anterior y descarta sesiones obsoletas', async () => {

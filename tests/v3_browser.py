@@ -13,6 +13,10 @@ with sync_playwright() as playwright:
             if not request.url.startswith(url) else None)
     page.goto(url)
     page.wait_for_function('navigator.serviceWorker.controller !== null')
+    assert page.evaluate('''async () => {
+      const { inspectHardware } = await import('./hardware.js')
+      return (await inspectHardware()).wasm.simd
+    }''')
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     assert page.evaluate("fetch('./manifest.json').then(r=>r.json()).then(x=>x.display==='standalone')")
 
@@ -31,6 +35,10 @@ with sync_playwright() as playwright:
     page.locator('#archive-open').click()
     assert 'e4' in page.locator('#history').inner_text()
     page.get_by_text('Importar y exportar', exact=True).click()
+    page.locator('#notation').fill('[Result "0-1"]\n\n1. e4 0-1')
+    page.locator('#load').click()
+    assert 'Partida importada' in page.locator('#status').inner_text()
+    assert page.locator('#history').inner_text() == '1. e4'
     page.locator('#notation').fill('7k/P7/8/8/8/8/8/7K w - - 0 1')
     page.locator('#load').click()
     move('a7', 'a8')
@@ -64,7 +72,7 @@ with sync_playwright() as playwright:
         print('Full:', full)
 
     context.set_offline(True)
-    page.reload()
+    page.goto(url + '/?src=offline')
     assert 'a8=Q' in page.locator('#history').inner_text()
     page.locator('#fresh').click()
     move('d2', 'd4')

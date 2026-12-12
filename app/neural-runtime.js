@@ -39,9 +39,14 @@ export class NeuralRuntime extends EventTarget {
     }
   }
 
+  get generating() {
+    return this.ready && this.#pending.size > 0
+  }
+
   async generate(messages, maxTokens) {
+    if (this.generating) throw Error('Ya hay una inferencia en curso')
     if (!this.ready) throw Error('Modelo sin cargar')
-    this.#last = await this.#send('generate', { messages, maxTokens }, 45000)
+    this.#last = await this.#send('generate', { messages, maxTokens }, 90000)
     return this.#last.text
   }
 

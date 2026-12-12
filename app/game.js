@@ -8,6 +8,7 @@ import {bindModelControls, neural} from './model-controls.js'
 const scheduler = new ResourceScheduler()
 let hardware
 let summaryText = ''
+let resumeSearch = false
 function preemptProjection() {
  scheduler.cancelBackground()
  neural.cancel()
@@ -117,13 +118,13 @@ function comment({row,fen}, token){
  const context=narrativeContext(rows,row,fen,game.history().slice(0,row.ply))
  if($('provider').value==='Modelo local'&&neural.ready){
   scheduler.background(async signal=>{
-   const phrase=await neural.generate(projectionPrompt(context,{mode,intensity,length}),length==='Breve'?48:88)
+   const phrase=await neural.generate(projectionPrompt(context,{mode,intensity,length}),length==='Breve'?32:48)
    if(!signal.aborted&&epoch===token&&phrase.trim()){
     showSpeech(phrase.trim().slice(0,420),'Modelo local · '+Math.round(neural.metrics().lastMs)+' ms')
    }
   }).catch(error=>{
    if(epoch===token&&error.name!=='AbortError')$('model-status').textContent=error.message+'. Se mostró la proyectada procedural.'
-  })
+  }).finally(()=>{if(epoch===token&&$('viewer').open)showReview()})
  }
  if($('provider').value==='Proveedor configurado'&&$('speech').textContent){
   scheduler.background(async signal=>{
@@ -141,7 +142,13 @@ function comment({row,fen}, token){
  }
 
 }
-function reset(g){summaryText='';scheduler.newGame();elapsed={w:0,b:0};tick=Date.now();epoch++;preemptProjection();cancel();game=g;pending=null;rows=[];end='';selected='';side=$('side').value;showSpeech('Otra posición. Otra posibilidad.');save();run()}
+function reset(g){
+ summaryText='';scheduler.newGame();elapsed={w:0,b:0};tick=Date.now();epoch++
+ preemptProjection();cancel();game=g;pending=null;rows=[];selected='';side=$('side').value
+ const result=g.getHeaders().Result
+ end=['1-0','0-1','1/2-1/2'].includes(result)?'Partida importada · '+result:''
+ showSpeech('Otra posición. Otra posibilidad.');save();run()
+}
 $('fresh').onclick=()=>reset(new Chess());$('retry').onclick=run
 for(const [id,msg] of [['resign','Rendición'],['draw','Tablas acordadas']])$(id).onclick=()=>{if(terminal())return;epoch++;preemptProjection();cancel();pending=null;busy=false;end=msg;game.setHeader('Result',id==='draw'?'1/2-1/2':side==='w'?'0-1':'1-0');save();paint()}
 $('fen').onclick=()=>$('notation').value=game.fen();$('pgn').onclick=()=>$('notation').value=game.pgn()
@@ -159,7 +166,13 @@ ids.forEach(id=>$(id).onchange=()=>{
 })
 document.addEventListener('visibilitychange',()=>{
  tick=Date.now()
- if(document.hidden){preemptProjection();save()}
+ if(document.hidden){
+  if(busy){resumeSearch=true;epoch++;cancel()}
+  preemptProjection();save()
+ }else if(resumeSearch){
+  resumeSearch=false
+  run()
+ }
 })
 bindModelControls(()=>!busy).catch(error=>{$('model-status').textContent=error.message})
 let touch
@@ -187,7 +200,7 @@ function showReview(){
  $('strategic-summary').textContent=final&&decisive?
   final+' · '+rows.filter(row=>row.loss>=100).length+' jugadas con pérdida de 100 cp o más. Mayor pérdida: '+decisive.move+'.':''
  $('narrative-summary').textContent=summaryText
- $('summarize').disabled=!final||!rows.length||!neural.ready||$('mode').value==='Silencioso'
+ $('summarize').disabled=!final||!rows.length||!neural.ready||neural.generating||$('mode').value==='Silencioso'
  $('alternatives').textContent=row?'Mejor alternativa (UCI) '+(row.best||'—')+' · Pérdida '+row.loss+' cp':''
  const chart=$('evaluation-chart'),ctx=chart.getContext('2d')
  ctx.clearRect(0,0,chart.width,chart.height)
@@ -205,7 +218,7 @@ function showReview(){
 $('inspect').onclick=()=>{$('ply').max=game.history().length;$('ply').value=$('ply').max;branchStep=0;showReview();$('viewer').showModal()}
 $('summarize').onclick=()=>{
  const final=terminal()
- if(!final||!rows.length||!neural.ready||$('mode').value==='Silencioso')return
+ if(!final||!rows.length||!neural.ready||neural.generating||$('mode').value==='Silencioso')return
  const token=epoch
  const context=narrativeContext(rows,rows.at(-1),game.fen(),game.history())
  const facts={...context,result:final,analyzedMoves:rows.length}
@@ -217,7 +230,7 @@ $('summarize').onclick=()=>{
  $('summarize').disabled=true
  $('narrative-summary').textContent='Generando resumen…'
  scheduler.background(async signal=>{
-  const result=await neural.generate(messages,90)
+  const result=await neural.generate(messages,56)
   if(token===epoch&&!signal.aborted&&$('mode').value!=='Silencioso')summaryText=result.trim().slice(0,600)
  }).catch(error=>{
   if(token===epoch&&error.name!=='AbortError')summaryText=error.message

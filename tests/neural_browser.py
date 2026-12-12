@@ -31,6 +31,7 @@ with sync_playwright() as playwright, TemporaryDirectory(prefix="nexus-browser-"
           .includes(document.querySelector('#model-status').textContent)""", timeout=240000)
     observed = page.locator('#model-status').inner_text()
     assert 'Inferencia local disponible' in observed, observed
+    print('Online:', observed, flush=True)
     page.evaluate('''async () => {
       const {neural} = await import('./model-controls.js')
       if (!neural.ready) throw Error('El runtime no está listo')
@@ -46,24 +47,29 @@ with sync_playwright() as playwright, TemporaryDirectory(prefix="nexus-browser-"
           .includes(document.querySelector('#model-status').textContent)""", timeout=240000)
     offline_status = page.locator('#model-status').inner_text()
     assert 'Inferencia local disponible' in offline_status, offline_status
+    print('Offline:', offline_status, flush=True)
     corpus = [json.loads(line) for line in Path('results/v3-projections.jsonl').read_text().splitlines()]
     limit = int(os.getenv('NEXUS_PROJECTION_LIMIT', '6'))
     sample = [corpus[i * len(corpus) // limit] for i in range(limit)]
     output = []
+    evidence = {'browser': browser.version if browser else page.evaluate('navigator.userAgent'),
+                'online': observed, 'offline': offline_status, 'model': online_model, 'sample': output}
+    path = Path('results/v3-neural-chromium.json')
+    def persist():
+        path.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + '\n')
+    persist()
     for row in sample:
         result = page.evaluate('''async (context) => {
           const {neural} = await import('./model-controls.js')
           const {projectionPrompt} = await import('./narrative.js')
           const prompt = projectionPrompt(context, {mode: 'Filósofo', intensity: 2, length: 'Breve'})
-          const neuralText = await neural.generate(prompt, 48)
+          const neuralText = await neural.generate(prompt, 32)
           if (!neuralText.trim()) throw Error('La generación devolvió texto vacío')
           return {neuralText, ...neural.metrics()}
         }''', row['context'])
         output.append({**row, **result, 'neuralStatus': 'PASS', 'network': 'offline'})
-    Path('results/v3-neural-chromium.json').write_text(
-        json.dumps({'browser': browser.version if browser else page.evaluate('navigator.userAgent'), 'online': observed, 'offline': offline_status,
-                    'model': online_model, 'sample': output}, ensure_ascii=False, indent=2) + '\n'
-    )
+        persist()
+        print(f"Evento {row['count']}: {result['lastMs']:.0f} ms", flush=True)
     page.locator('#model-delete').click()
     page.wait_for_function("document.querySelector('#model-status').textContent.includes('Modelo eliminado')")
     assert page.locator('#model-load').is_disabled()
