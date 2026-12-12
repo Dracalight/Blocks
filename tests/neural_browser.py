@@ -1,0 +1,61 @@
+import json
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+url = os.getenv('NEXUS_URL', 'http://localhost:8765')
+executable = os.getenv('NEXUS_CHROMIUM', '/usr/bin/chromium')
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(executable_path=executable, args=['--no-sandbox'])
+    context = browser.new_context(viewport={'width': 428, 'height': 926})
+    page = context.new_page()
+    page.goto(url)
+    page.wait_for_function('navigator.serviceWorker.controller !== null')
+    page.get_by_text('Modelos locales', exact=True).click()
+    page.locator('#model-download').click()
+    page.wait_for_function("""
+        [...document.querySelectorAll('#model-info,#model-status')].some(
+          x=>x.textContent.includes('Modelo verificado'))
+        || (document.querySelector('#model-progress').hidden
+            && !document.querySelector('#model-download').disabled)
+    """, timeout=600000)
+    assert 'Modelo verificado' in page.locator('#model-status').inner_text(), page.locator('#model-status').inner_text()
+    page.locator('#model-load').click()
+    page.wait_for_function("!document.querySelector('#model-load').disabled", timeout=240000)
+    observed = page.locator('#model-status').inner_text()
+    assert 'Inferencia local disponible' in observed, observed
+    page.evaluate('''async () => {
+      const {neural} = await import('./model-controls.js')
+      if (!neural.ready) throw Error('El runtime no está listo')
+    }''')
+    context.set_offline(True)
+    online_model = page.locator('#model-choice').input_value()
+    page.reload()
+    page.get_by_text('Modelos locales', exact=True).click()
+    page.locator('#model-choice').select_option(online_model)
+    page.locator('#model-load').click()
+    page.wait_for_function("!document.querySelector('#model-load').disabled", timeout=240000)
+    offline_status = page.locator('#model-status').inner_text()
+    assert 'Inferencia local disponible' in offline_status, offline_status
+    corpus = [json.loads(line) for line in Path('results/v3-projections.jsonl').read_text().splitlines()]
+    limit = int(os.getenv('NEXUS_PROJECTION_LIMIT', '6'))
+    sample = [corpus[i * len(corpus) // limit] for i in range(limit)]
+    output = []
+    for row in sample:
+        result = page.evaluate('''async (context) => {
+          const {neural} = await import('./model-controls.js')
+          const {projectionPrompt} = await import('./narrative.js')
+          const prompt = projectionPrompt(context, {mode: 'Filósofo', intensity: 2, length: 'Breve'})
+          const neuralText = await neural.generate(prompt, 48)
+          if (!neuralText.trim()) throw Error('La generación devolvió texto vacío')
+          return {neuralText, ...neural.metrics()}
+        }''', row['context'])
+        output.append({**row, **result, 'neuralStatus': 'PASS', 'network': 'offline'})
+    Path('results/v3-neural-chromium.json').write_text(
+        json.dumps({'browser': browser.version, 'online': observed, 'offline': offline_status,
+                    'model': online_model, 'sample': output}, ensure_ascii=False, indent=2) + '\n'
+    )
+    page.locator('#model-delete').click()
+    page.wait_for_function("document.querySelector('#model-status').textContent.includes('Modelo eliminado')")
+    assert page.locator('#model-load').is_disabled()
+    print(f'Inferencia ONNX local, recarga e inferencia offline ({len(output)}), eliminación: PASS')

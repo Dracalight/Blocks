@@ -57,3 +57,47 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  local-inference:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Resolve and lock model source
+        run: node scripts/select-model.js
+      - name: Prepare browser runtime
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          python -m venv /tmp/nexus-playwright
+          /tmp/nexus-playwright/bin/pip install playwright==1.61.0
+      - name: Verify model download and real offline generation
+        shell: bash
+        run: |
+          python -m http.server 8765 --directory app >/tmp/nexus-server.log 2>&1 &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          NEXUS_CHROMIUM="$(command -v google-chrome)" /tmp/nexus-playwright/bin/python tests/neural_browser.py
+      - name: Preserve verified model and outputs on V3
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add MODEL_MANIFEST.json app/model-manifest.json results/v3-neural-chromium.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Record model integrity and real offline Chromium inference'
+          git push origin HEAD:game/nexus-mittens-v3-final-completion
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: neural-test-evidence
+          path: |
+            /tmp/nexus-server.log
+            MODEL_MANIFEST.json
+            results/v3-neural-chromium.json

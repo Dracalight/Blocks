@@ -11,10 +11,10 @@ export async function catalog() {
   if (manifest.schema !== 1 || !Array.isArray(manifest.models)) throw Error('Catálogo inválido')
   return manifest.models.filter(model =>
     /^[a-z0-9-]+$/.test(model.id) && /^[a-f0-9]{40}$/.test(model.revision) &&
-    Array.isArray(model.files) && model.files.length &&
+    Array.isArray(model.files) && model.files.length && model.files.length <= 32 &&
     model.files.every(file =>
       /^(?:onnx\/)?[a-z0-9_.-]+$/i.test(file.path) && !file.path.includes('..') &&
-      /^[a-f0-9]{64}$/.test(file.sha256) && Number.isSafeInteger(file.bytes) && file.bytes > 0 &&
+      /^[a-f0-9]{64}$/.test(file.sha256) && Number.isSafeInteger(file.bytes) && file.bytes > 0 && file.bytes <= 600000000 &&
       /^https:\/\/huggingface\.co\/[\w.-]+\/[\w.-]+\/resolve\//.test(file.url) &&
       file.url.endsWith('/resolve/' + model.revision + '/' + file.path)))
 }
@@ -29,12 +29,22 @@ export async function installed(model) {
   return Boolean(await cache.match(new URL('complete', modelURL(model))))
 }
 
+function withModelLock(model, task, signal) {
+  if (!navigator.locks) throw Error('Este navegador no ofrece bloqueos para instalar modelos de forma segura.')
+  return navigator.locks.request(modelCacheName(model), { signal }, task)
+}
+
 export async function removeModel(model) {
-  await caches.delete(modelCacheName(model))
+  await withModelLock(model, () => caches.delete(modelCacheName(model)))
 }
 
 export async function downloadModel(model, signal, progress) {
+  return withModelLock(model, () => install(model, signal, progress), signal)
+}
+
+async function install(model, signal, progress) {
   if (await installed(model)) return
+  await caches.delete(modelCacheName(model))
   const total = model.files.reduce((sum, file) => sum + file.bytes, 0)
   const estimate = await navigator.storage?.estimate?.()
   if (estimate?.quota && estimate.quota - (estimate.usage || 0) < total) {
@@ -74,7 +84,7 @@ export async function downloadModel(model, signal, progress) {
     signal.throwIfAborted()
     await cache.put(new URL('complete', base), new Response('verified'))
   } catch (error) {
-    await removeModel(model)
+    await caches.delete(modelCacheName(model))
     throw error
   }
 }

@@ -1,4 +1,4 @@
-export class NeuralRuntime {
+export class NeuralRuntime extends EventTarget {
   #worker
   #request = 0
   #pending = new Map()
@@ -29,6 +29,7 @@ export class NeuralRuntime {
       if (!smoke.text.trim()) throw Error('La prueba de inferencia devolvió texto vacío')
       this.#last = smoke
       this.ready = true
+      this.dispatchEvent(new Event('change'))
     } catch (error) {
       this.unload()
       throw error
@@ -53,8 +54,10 @@ export class NeuralRuntime {
       request.reject(error)
     }
     this.#pending.clear()
+    const wasReady = this.ready
     this.ready = false
     this.model = this.backend = this.#last = undefined
+    if (wasReady) this.dispatchEvent(new Event('change'))
   }
 
   metrics() {

@@ -52,6 +52,10 @@ export async function bindModelControls(canLoad) {
     }
   }
 
+  neural.addEventListener('change', () => {
+    if (!neural.ready && !working) status.textContent = 'Runtime descargado de memoria. Generación procedural disponible.'
+    refresh().catch(() => {})
+  })
   choice.onchange = refresh
   start.onclick = () => perform(async model => {
     if (!model) return

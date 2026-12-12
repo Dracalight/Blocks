@@ -118,7 +118,9 @@ function comment({row,fen}, token){
    if(!signal.aborted&&epoch===token&&phrase.trim()){
     showSpeech(phrase.trim().slice(0,420),'Modelo local · '+Math.round(neural.metrics().lastMs)+' ms')
    }
-  }).catch(()=>{})
+  }).catch(error=>{
+   if(epoch===token&&error.name!=='AbortError')$('model-status').textContent=error.message+'. Se mostró la proyectada procedural.'
+  })
  }
  if($('provider').value==='Proveedor configurado'&&$('speech').textContent){
   scheduler.background(async signal=>{
@@ -136,7 +138,7 @@ function comment({row,fen}, token){
  }
 
 }
-function reset(g){elapsed={w:0,b:0};tick=Date.now();epoch++;preemptProjection();cancel();game=g;pending=null;rows=[];end='';selected='';side=$('side').value;showSpeech('Otra posición. Otra posibilidad.');save();run()}
+function reset(g){scheduler.newGame();elapsed={w:0,b:0};tick=Date.now();epoch++;preemptProjection();cancel();game=g;pending=null;rows=[];end='';selected='';side=$('side').value;showSpeech('Otra posición. Otra posibilidad.');save();run()}
 $('fresh').onclick=()=>reset(new Chess());$('retry').onclick=run
 for(const [id,msg] of [['resign','Rendición'],['draw','Tablas acordadas']])$(id).onclick=()=>{if(terminal())return;epoch++;preemptProjection();cancel();pending=null;busy=false;end=msg;game.setHeader('Result',id==='draw'?'1/2-1/2':side==='w'?'0-1':'1-0');save();paint()}
 $('fen').onclick=()=>$('notation').value=game.fen();$('pgn').onclick=()=>$('notation').value=game.pgn()
@@ -178,7 +180,7 @@ function showReview(){
  ctx.strokeStyle='#ce7797';ctx.beginPath()
  rows.forEach((row,index)=>{
   const x=5+index/Math.max(1,rows.length-1)*(chart.width-10)
-  const y=chart.height/2*(1-Math.tanh((row.color==='b'?-row.current:row.current)/400))
+  const y=chart.height/2*(1-Math.tanh(((row.color||side)==='b'?-row.current:row.current)/400))
   if(index)ctx.lineTo(x,y);else ctx.moveTo(x,y)
  })
  ctx.stroke()

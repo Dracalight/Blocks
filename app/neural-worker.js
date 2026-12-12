@@ -27,6 +27,10 @@ self.onmessage = async ({ data }) => {
       })
       self.postMessage({ id, result: true })
     } else if (data.type === 'generate') {
+      if (!Array.isArray(data.messages) || JSON.stringify(data.messages).length > 12000 ||
+          !Number.isInteger(data.maxTokens) || data.maxTokens < 1 || data.maxTokens > 96) {
+        throw Error('Se superó el presupuesto de contexto o salida')
+      }
       const started = performance.now()
       const output = await generator(data.messages, {
         max_new_tokens: data.maxTokens, return_full_text: false
