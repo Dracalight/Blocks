@@ -6,7 +6,8 @@ El corpus reproducible cubre 200 acontecimientos de cinco aperturas. Stockfish L
 |---|---|
 | 200 acontecimientos legales con contexto y baseline procedural | PASS |
 | Revisión humana de originalidad, profundidad, coherencia y fidelidad factual | NOT_RUN |
-| Comparación neural vs. procedural sobre al menos 150 eventos | NOT_RUN |
+| Generación real con ambos backends sobre los mismos 150 eventos | PASS |
+| Calidad de las proyectadas del modelo SmolLM2 | FAIL |
 | Relación distante producida en prosa y validada por un lector | NOT_VERIFIED |
 
 Para la comparación ciega, el lector registra puntuaciones de 0 a 4 en originalidad, coherencia, factualidad, variedad y profundidad, y cita los hechos que considere incorrectos con SAN y ply. Junto a cada texto se conservan latencia, modelo, backend, número de tokens pedido e identificador del evento. La inspección distingue una metáfora de una afirmación sobre la partida y verifica cualquier memoria distante contra las jugadas registradas.
@@ -16,3 +17,11 @@ Para la comparación ciega, el lector registra puntuaciones de 0 a 4 en original
 WASM en Chromium Linux generó texto en los seis contextos offline. El modelo repitió el comienzo del JSON en los seis. El formato de prosa fue **FAIL** para esa muestra. Las seis salidas procedurales cumplieron el filtro de formato. El resultado motivó el paso a una descripción breve en prosa y la validación automática de formato y notación explícita. Ni la detección de notación ni el filtro de formato cubren la factualidad semántica o la calidad literaria.
 
 El workflow de comparación usa las mismas entradas para el procedural y para SmolLM2, distribuidas por índices del corpus. [Ensayo de 150 acontecimientos](https://github.com/Dracalight/Blocks/actions/runs/48946380839)
+
+## Comparación de 150 acontecimientos
+
+La segunda corrida usó una descripción breve en español, el corpus estratificado y SmolLM2-360M q4 en WASM sin red. Los 150 eventos devolvieron texto. Solo 23 de 150 salidas neuronales cumplieron el filtro de prosa, frente a 150 de 150 procedurales. Una salida neuronal citó una notación ausente del contexto. Hubo 77 salidas neuronales distintas frente a 117 procedurales. La forma más repetida por el modelo apareció 43 veces y fue un bucle de «no». Hubo 37 contextos con recuerdos distantes disponibles. La mediana neuronal fue 30,53 s y p95 41,13 s.
+
+La prueba confirma inferencia reproducible y devuelve **FAIL** para la calidad del modelo en la función de proyectadas. Además de las repeticiones, aparecen copias del contexto, frases truncadas y afirmaciones vagas sobre el tablero. Los indicadores de formato y notación son parciales y no acreditan corrección semántica.
+
+[Datos y latencias de los 150 casos](results/v3-neural-benchmark.json) · [Ejecución de CI](https://github.com/Dracalight/Blocks/actions/runs/48946380839)

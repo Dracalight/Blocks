@@ -1,0 +1,21 @@
+{
+  "events": 150,
+  "procedural": {
+    "characters": 9884,
+    "proseFormat": 150,
+    "unsupportedNotation": []
+  },
+  "neural": {
+    "characters": 9986,
+    "proseFormat": 23,
+    "unsupportedNotation": [
+      {
+        "event": 106,
+        "moves": [
+          "Nf3"
+        ]
+      }
+    ]
+  },
+  "semanticFactuality": "NOT_VERIFIED"
+}

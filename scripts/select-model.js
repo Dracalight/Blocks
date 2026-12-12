@@ -1,8 +1,9 @@
 import { spawnSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 
+const compare = process.argv.includes('--compare')
 const existing = JSON.parse(await readFile('MODEL_MANIFEST.json', 'utf8'))
-if (existing.models.length) {
+if (existing.models.length && !compare) {
   console.log('Se conserva la revisión fijada en MODEL_MANIFEST.json')
   process.exit(0)
 }
@@ -10,10 +11,15 @@ if (existing.models.length) {
 const candidates = [
   'onnx-community/Qwen2.5-0.5B-Instruct',
   'onnx-community/Qwen2.5-0.5B-Instruct-ONNX',
+  'Mozilla/Qwen2.5-0.5B-Instruct',
+  'onnx-community/Qwen2.5-0.5B-Instruct-ONNX-GQA',
+  'onnx-community/Qwen2.5-0.5B-Instruct-ONNX-MHA',
+  ...compare ? [] : [
   'onnx-community/SmolLM2-360M-Instruct',
   'onnx-community/SmolLM2-360M-Instruct-ONNX',
   'HuggingFaceTB/SmolLM2-360M-Instruct',
   'onnx-community/SmolLM2-135M-Instruct'
+  ]
 ]
 let selected = false
 for (const id of candidates) {

@@ -115,3 +115,45 @@ jobs:
             /tmp/nexus-server.log
             MODEL_MANIFEST.json
             results/v3-neural-chromium.json
+
+  candidate-inference:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[candidate]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Verify license and hashes for an alternative model
+        run: |
+          node scripts/select-model.js --compare
+          jq -c . MODEL_MANIFEST.json
+      - run: |
+          npm ci --ignore-scripts
+          npm run build
+          python -m venv /tmp/nexus-candidate
+          /tmp/nexus-candidate/bin/pip install playwright==1.61.0
+      - name: Generate three real offline sample responses
+        shell: bash
+        run: |
+          python -m http.server 8765 --directory app >/tmp/nexus-candidate-server.log 2>&1 &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          NEXUS_PROJECTION_LIMIT=3 NEXUS_CHROMIUM="$(command -v google-chrome)" \
+            /tmp/nexus-candidate/bin/python tests/neural_browser.py
+      - name: Print evidence for review
+        if: always()
+        run: |
+          if test -f results/v3-neural-chromium.json; then
+            jq -c '{model, online, offline, sample:[.sample[]|{count, context: .context.current, neuralText, lastMs, formatAccepted}]}' results/v3-neural-chromium.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexus-candidate-evidence
+          path: |
+            MODEL_MANIFEST.json
+            results/v3-neural-chromium.json

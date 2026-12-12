@@ -9,7 +9,8 @@ Estado global **INCOMPLETE**. La verificación registra el alcance de cada resul
 | Proyectadas procedurales y memoria estructurada | PASS |
 | Inferencia real WASM local y offline en Chromium Linux | PASS |
 | Inferencia real en un perfil móvil compatible | NOT_VERIFIED |
-| Proyectadas locales evaluadas sobre al menos 150 acontecimientos | NOT_RUN |
+| Comparación procedural y neural sobre 150 acontecimientos | PASS |
+| Calidad de las proyectadas neuronales con SmolLM2 | FAIL |
 | Juego offline tras preparar recursos en Chromium | PASS |
 | PWA instalada y estable en Safari físico | PENDING_OWNER_VALIDATION |
 | Pruebas reproducibles y documentación de instalación | PASS |

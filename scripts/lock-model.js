@@ -12,15 +12,18 @@ async function request(url) {
   return response
 }
 const metadata = await (await request(host + '/api/models/' + repo + '/revision/' + revision + '?blobs=true')).json()
-if (metadata.sha !== revision || metadata.cardData?.license !== 'apache-2.0') {
-  throw Error('Revisión o licencia Apache-2.0 sin verificar')
+const apache = metadata.cardData?.license === 'apache-2.0' || metadata.tags?.includes('license:apache-2.0')
+if (metadata.sha !== revision || !apache) {
+  throw Error('Revisión o licencia Apache-2.0 sin verificar: ' + repo + ' ' +
+    JSON.stringify({ revisionMatches: metadata.sha === revision, license: metadata.cardData?.license,
+      tags: metadata.tags?.filter(tag => tag.startsWith('license:')) }))
 }
 const paths = ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'generation_config.json', 'onnx/model_q4.onnx']
 const files = []
 for (const path of paths) {
   const entry = metadata.siblings?.find(file => file.rfilename === path)
   if (!entry && path === 'generation_config.json') continue
-  if (!Number.isSafeInteger(entry?.size) || entry.size <= 0) throw Error('Tamaño sin verificar: ' + path)
+  if (!Number.isSafeInteger(entry?.size) || entry.size <= 0 || entry.size > 600000000) throw Error('Tamaño sin verificar: ' + path)
   const url = host + '/' + repo + '/resolve/' + revision + '/' + path
   let sha256 = entry.lfs?.sha256
   if (!sha256 && path.endsWith('.json') && entry.size < 32000000) {
