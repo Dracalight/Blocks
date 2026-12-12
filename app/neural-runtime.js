@@ -6,6 +6,7 @@ export class NeuralRuntime extends EventTarget {
   model
   backend
   ready = false
+  projectionEligible = false
 
   async loadModel(model, device) {
     this.unload()
@@ -31,6 +32,7 @@ export class NeuralRuntime extends EventTarget {
       }, 45000)
       if (!smoke.text.trim()) throw Error('La prueba de inferencia devolvió texto vacío')
       this.#last = smoke
+      this.projectionEligible = model.projectionQuality !== 'FAIL'
       this.ready = true
       this.dispatchEvent(new Event('change'))
     } catch (error) {
@@ -63,7 +65,7 @@ export class NeuralRuntime extends EventTarget {
     }
     this.#pending.clear()
     const wasReady = this.ready
-    this.ready = false
+    this.ready = this.projectionEligible = false
     this.model = this.backend = this.#last = undefined
     if (wasReady) this.dispatchEvent(new Event('change'))
   }

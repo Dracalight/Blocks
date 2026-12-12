@@ -142,13 +142,13 @@ jobs:
         run: |
           python -m http.server 8765 --directory app >/tmp/nexus-candidate-server.log 2>&1 &
           trap 'kill "$!" 2>/dev/null || true' EXIT
-          NEXUS_PROJECTION_LIMIT=3 NEXUS_CHROMIUM="$(command -v google-chrome)" \
+          NEXUS_PROJECTION_LIMIT=3 NEXUS_NEURAL_EVIDENCE=results/v3-neural-candidate.json NEXUS_CHROMIUM="$(command -v google-chrome)" \
             /tmp/nexus-candidate/bin/python tests/neural_browser.py
       - name: Print evidence for review
         if: always()
         run: |
-          if test -f results/v3-neural-chromium.json; then
-            jq -c '{model, online, offline, sample:[.sample[]|{count, context: .context.current, neuralText, lastMs, formatAccepted}]}' results/v3-neural-chromium.json
+          if test -f results/v3-neural-candidate.json; then
+            jq -c '{model, online, offline, sample:[.sample[]|{count, context: .context.current, neuralText, lastMs, formatAccepted}]}' results/v3-neural-candidate.json
           fi
       - uses: actions/upload-artifact@v4
         if: always()
@@ -156,4 +156,4 @@ jobs:
           name: nexus-candidate-evidence
           path: |
             MODEL_MANIFEST.json
-            results/v3-neural-chromium.json
+            results/v3-neural-candidate.json

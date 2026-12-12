@@ -14,13 +14,14 @@ const candidates = [
   'Mozilla/Qwen2.5-0.5B-Instruct',
   'onnx-community/Qwen2.5-0.5B-Instruct-ONNX-GQA',
   'onnx-community/Qwen2.5-0.5B-Instruct-ONNX-MHA',
-  ...compare ? [] : [
-  'onnx-community/SmolLM2-360M-Instruct',
-  'onnx-community/SmolLM2-360M-Instruct-ONNX',
-  'HuggingFaceTB/SmolLM2-360M-Instruct',
-  'onnx-community/SmolLM2-135M-Instruct'
-  ]
+  'onnx-community/Qwen3-0.6B-ONNX',
+  'onnx-community/Qwen3-0.6B',
+  'Mozilla/Qwen3-0.6B'
 ]
+if (!compare) {
+  candidates.push('onnx-community/SmolLM2-360M-Instruct', 'onnx-community/SmolLM2-360M-Instruct-ONNX',
+    'HuggingFaceTB/SmolLM2-360M-Instruct', 'onnx-community/SmolLM2-135M-Instruct')
+}
 let selected = false
 for (const id of candidates) {
   const response = await fetch('https://huggingface.co/api/models/' + id, {

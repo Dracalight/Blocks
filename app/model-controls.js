@@ -34,7 +34,8 @@ export async function bindModelControls(canLoad) {
     } else {
       const bytes = model.files.reduce((sum, file) => sum + file.bytes, 0)
       element('model-info').textContent = Math.ceil(bytes / 1e6) + ' MB · ' + model.license +
-        ' · ' + model.quantization + '. ' + model.requirements
+        ' · ' + model.quantization + '. ' + model.requirements +
+        (model.projectionQuality === 'FAIL' ? ' Modelo de diagnóstico. Calidad insuficiente para proyectadas en partida.' : '')
     }
   }
 
@@ -75,6 +76,7 @@ export async function bindModelControls(canLoad) {
     status.textContent = 'Cargando y ejecutando una prueba de inferencia…'
     await neural.loadModel(model, device)
     status.textContent = 'Inferencia local disponible · ' + device + ' · ' + Math.round(neural.metrics().lastMs) + ' ms'
+    if (!neural.projectionEligible) status.textContent += ' · Diagnóstico'
   })
   remove.onclick = () => perform(async model => {
     if (neural.model === model.id) neural.unload()

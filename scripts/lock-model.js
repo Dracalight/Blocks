@@ -12,7 +12,16 @@ async function request(url) {
   return response
 }
 const metadata = await (await request(host + '/api/models/' + repo + '/revision/' + revision + '?blobs=true')).json()
-const apache = metadata.cardData?.license === 'apache-2.0' || metadata.tags?.includes('license:apache-2.0')
+let apache = metadata.cardData?.license === 'apache-2.0' || metadata.tags?.includes('license:apache-2.0')
+if (!apache && !metadata.cardData?.license && !metadata.tags?.some(tag => tag.startsWith('license:'))) {
+  const readme = await fetch(host + '/' + repo + '/resolve/' + revision + '/README.md', {
+    signal: AbortSignal.timeout(30000)
+  })
+  if (readme.ok) {
+    const frontmatter = (await readme.text()).match(/^---\r?\n([\s\S]*?)\r?\n---/)
+    apache = /^license:\s*["']?apache-2\.0["']?\s*$/mi.test(frontmatter?.[1] ?? '')
+  }
+}
 if (metadata.sha !== revision || !apache) {
   throw Error('Revisión o licencia Apache-2.0 sin verificar: ' + repo + ' ' +
     JSON.stringify({ revisionMatches: metadata.sha === revision, license: metadata.cardData?.license,

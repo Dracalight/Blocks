@@ -40,7 +40,8 @@
           "bytes": 387943246,
           "sha256": "a4ffda96e65beafc6f6cef0cbcf9fdc1cbdd79c230906bf3897d190547c7a596"
         }
-      ]
+      ],
+      "projectionQuality": "FAIL"
     }
   ]
 }

@@ -116,7 +116,7 @@ function comment({row,fen}, token){
  const intensity=Number($('intensity').value), length=$('length').value
  showSpeech(project(row,mode,rows.length,intensity),'Procedural')
  const context=narrativeContext(rows,row,fen,game.history().slice(0,row.ply))
- if($('provider').value==='Modelo local'&&neural.ready){
+ if($('provider').value==='Modelo local'&&neural.ready&&neural.projectionEligible){
   scheduler.background(async signal=>{
    const phrase=await neural.generate(projectionPrompt(context,{mode,intensity,length}),length==='Breve'?32:48)
    if(!signal.aborted&&epoch===token){
@@ -214,7 +214,7 @@ function showReview(){
  $('strategic-summary').textContent=final&&decisive?
   final+' · '+rows.filter(row=>row.loss>=100).length+' jugadas con pérdida de 100 cp o más. Mayor pérdida: '+decisive.move+'.':''
  $('narrative-summary').textContent=summaryText
- $('summarize').disabled=!final||!rows.length||!neural.ready||neural.generating||$('mode').value==='Silencioso'
+ $('summarize').disabled=!final||!rows.length||!neural.ready||!neural.projectionEligible||neural.generating||$('mode').value==='Silencioso'
  $('alternatives').textContent=row?'Mejor alternativa (UCI) '+(row.best||'—')+' · Pérdida '+row.loss+' cp':''
  const chart=$('evaluation-chart'),ctx=chart.getContext('2d')
  ctx.clearRect(0,0,chart.width,chart.height)
@@ -232,7 +232,7 @@ function showReview(){
 $('inspect').onclick=()=>{$('ply').max=game.history().length;$('ply').value=$('ply').max;branchStep=variationIndex=0;showReview();$('viewer').showModal()}
 $('summarize').onclick=()=>{
  const final=terminal()
- if(!final||!rows.length||!neural.ready||neural.generating||$('mode').value==='Silencioso')return
+ if(!final||!rows.length||!neural.ready||!neural.projectionEligible||neural.generating||$('mode').value==='Silencioso')return
  const token=epoch
  const context=narrativeContext(rows,rows.at(-1),game.fen(),game.history())
  const facts={...context,result:final,analyzedMoves:rows.length}
