@@ -1,0 +1,59 @@
+name: Nexus Mittens V3
+on:
+  push:
+    branches: [game/nexus-mittens-v3-final-completion]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publicar en el sitio Pages configurado
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm audit
+      - run: npm run build
+      - run: npm run maximum
+      - name: Probe upstream model metadata
+        shell: bash
+        continue-on-error: true
+        run: |
+          curl --silent --show-error --fail --max-time 30 \
+            'https://huggingface.co/api/models?search=Qwen2.5-0.5B-Instruct&filter=onnx&limit=30' \
+            | jq -r '.[].id'
+      - name: Package game and corresponding source
+        run: |
+          mkdir -p app/source
+          cp source/stockfish-js-v19.0.1.tar.gz app/source/
+          git archive --format=tar.gz --output=app/source/nexus-mittens-v3.tar.gz HEAD
+          touch app/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app
+
+  pages:
+    if: (github.event_name == 'workflow_dispatch' && inputs.publish) || vars.NEXUS_PUBLISH_PAGES == 'true'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
