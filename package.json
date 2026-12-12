@@ -4,8 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test tests/rules.js",
-    "maximum": "node install-full.js"
+    "test": "node --test tests/*.test.js tests/rules.js",
+    "maximum": "node install-full.js",
+    "build": "node scripts/prepare-runtime.js",
+    "lock-model": "node scripts/lock-model.js"
   },
   "repository": {
     "type": "git",
@@ -22,5 +24,8 @@
   "dependencies": {
     "chess.js": "^1.4.0",
     "stockfish": "^19.0.1"
+  },
+  "devDependencies": {
+    "@huggingface/transformers": "4.3.2"
   }
 }

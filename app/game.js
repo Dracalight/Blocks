@@ -1,19 +1,34 @@
 import {Chess} from './chess.js'
 import {search,cancel} from './engine.js'
-import {analyze,project,value} from './analyzer.js'
+import {analyze,project} from './analyzer.js'
 import {inspectHardware} from './hardware.js'
-const $=id=>document.getElementById(id), ids=['side','mode','profile','ms','depth','hash','theme','provider','threads','intensity']
+import {ResourceScheduler} from './resource-scheduler.js'
+import {narrativeContext, projectionPrompt} from './narrative.js'
+import {bindModelControls, neural} from './model-controls.js'
+const scheduler = new ResourceScheduler()
+let hardware
+function preemptProjection() {
+ scheduler.cancelBackground()
+ neural.cancel()
+}
+function showSpeech(text, source = '') {
+ $('speech').textContent = $('mode').value === 'Silencioso' ? '' : text
+ $('projection-source').textContent = $('speech').textContent ? source : ''
+}
+const $=id=>document.getElementById(id), ids=['side','mode','profile','ms','depth','hash','theme','provider','threads','intensity','frequency','length','difficulty','appearance']
 let elapsed={w:0,b:0},tick=Date.now()
 let game=new Chess(), rows=[], end='', selected='', busy=false, epoch=0, side='w', pending=null
 const glyph={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'}
 function save(){try{localStorage.setItem('nexus1',JSON.stringify({pgn:game.pgn(),elapsed,end,side,rows,pending,settings:Object.fromEntries(ids.map(id=>[id,$(id).value]))}))}catch{$('speech').textContent='Almacenamiento local lleno.'}}
-try{const s=JSON.parse(localStorage.nexus1);game.loadPgn(s.pgn);elapsed=s.elapsed||elapsed;({rows,end,side,pending}=s);for(const id of ids)$(id).value=s.settings[id]}catch{}
+try{const s=JSON.parse(localStorage.nexus1);game.loadPgn(s.pgn);elapsed=s.elapsed||elapsed;({rows,end,side,pending}=s);for(const id of ids)if(s.settings?.[id]!==undefined)$(id).value=s.settings[id]}catch{}
 function terminal(){return end||(game.isCheckmate()?'Jaque mate':game.isStalemate()?'Ahogado':game.isDraw()?'Tablas':'')}
 function paint(){
  const squares=game.board().flatMap((rank,i)=>rank.map((piece,j)=>({piece,s:String.fromCharCode(97+j)+(8-i),dark:(i+j)%2})))
+ document.documentElement.dataset.appearance=$('appearance').value
+ const last=game.history({verbose:true}).at(-1)
  const targets=selected?game.moves({square:selected,verbose:true}).map(m=>m.to):[]
  $('board').replaceChildren(...(side==='b'?squares.reverse():squares).map(({piece,s,dark})=>{
- const b=document.createElement('button');b.className=['sq',dark?'dark':'',selected===s?'selected':'',targets.includes(s)?'target':'',piece?.color==='w'?'white':''].join(' ')
+ const b=document.createElement('button');b.className=['sq',dark?'dark':'',selected===s?'selected':'',last&&(last.from===s||last.to===s)?'last':'',targets.includes(s)?'target':'',piece?.color==='w'?'white':''].join(' ')
  b.textContent=piece?glyph[piece.type]:'';b.setAttribute('aria-label',s);b.dataset.square=s
  if(s[0]===(side==='w'?'a':'h')||s[1]===(side==='w'?'1':'8')){const coord=document.createElement('small');coord.textContent=s;b.append(coord)}
  b.onclick=()=>click(s);b.draggable=piece?.color===side;b.ondragstart=e=>e.dataTransfer.setData('text/plain',s);b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();move(e.dataTransfer.getData('text/plain'),s)}
@@ -36,62 +51,172 @@ function click(s){if(busy||terminal()||game.turn()!==side)return
 function move(from,to){if(busy||terminal()||game.turn()!==side)return
  const choices=game.moves({square:from,verbose:true}).filter(m=>m.to===to)
  if(!choices.length)return
- let promotion=choices[0].promotion
- if(promotion){promotion=prompt('Promoción: q (dama), r (torre), b (alfil), n (caballo)','q');if(!choices.some(m=>m.promotion===promotion))return}
+ if(choices[0].promotion){
+  const dialog=$('promotion')
+  const token=epoch
+  dialog.returnValue=''
+  dialog.addEventListener('close',()=>{
+   if(token===epoch&&choices.some(m=>m.promotion===dialog.returnValue)){
+    commitMove(from,to,dialog.returnValue)
+   }
+  },{once:true})
+  dialog.showModal()
+  return
+ }
+ commitMove(from,to)
+}
+function commitMove(from,to,promotion){
+ preemptProjection()
  const previous=position(),legal=game.moves().length,m=game.move({from,to,promotion})
  pending={previous,legal,move:m};selected='';save();run()}
 function position(){const hist=game.history({verbose:true});return 'fen '+(hist[0]?.before||game.fen())+(hist.length?' moves '+hist.map(m=>m.lan).join(' '):'')}
 const number=(id,min,max)=>Math.min(max,Math.max(min,Math.floor(Number($(id).value)||min)))
 async function run(){
- const token=++epoch;cancel();busy=Boolean(pending||!terminal()&&game.turn()!==side);$('retry').hidden=true;paint()
- if(!busy)return
- const opts={ms:number('ms',100,30000),depth:number('depth',1,99),hash:number('hash',1,128),threads:number('threads',1,Math.min(16,navigator.hardwareConcurrency||1)),full:$('profile').value==='Mittens Killer'}
+ const token=++epoch;preemptProjection();cancel();busy=Boolean(pending||!terminal()&&game.turn()!==side);$('retry').hidden=true;paint()
+ if(!busy){if($('mode').value==='Silencioso')showSpeech('');return}
+ const automatic=$('profile').value==='Automático'
+ const full=$('profile').value==='Mittens Killer'
+ const opts={ms:automatic?(hardware?.wasm.simd?650:450):number('ms',100,30000),
+ depth:automatic?20:number('depth',1,99),
+ hash:automatic?(hardware?.logicalCores>=8?24:12):number('hash',1,128),
+ threads:number('threads',1,Math.min(16,navigator.hardwareConcurrency||1)),
+ full,skill:full?20:number('difficulty',0,20)}
+ let projection
+
  try{
  let after
  if(pending){
- const before=await search(pending.previous,opts);if(token!==epoch)return
- after=terminal()?null:await search(position(),opts);if(token!==epoch)return
- const r=analyze(pending.move,before,after,pending.legal,game);r.fen=pending.move.before;rows.push(r);pending=null
- $('speech').textContent=project(r,$('mode').value,rows.length,Number($('intensity').value));save()
- if($('provider').value==='Proveedor configurado'&&$('speech').textContent){fetch('./api/projection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({evento:r,modo:$('mode').value,reciente:rows.slice(-3).map(x=>x.move)}),signal:AbortSignal.timeout(9000)}).then(res=>res.json()).then(({phrase})=>{if(epoch===token&&typeof phrase==='string'&&phrase.trim())$('speech').textContent=phrase.slice(0,280)}).catch(()=>{})}
+ const before=await search(pending.previous,{...opts,skill:20});if(token!==epoch)return
+ const critical=before.pv[2]&&before.pv[1]&&
+  (before.pv[1].type==='mate'||Math.abs(before.pv[1].value-before.pv[2].value)>=120)
+ const responseOptions={...opts,ms:automatic&&critical?1000:opts.ms}
+ after=terminal()?null:await search(position(),{...responseOptions,skill:20});if(token!==epoch)return
+ const r=analyze(pending.move,before,after,pending.legal,game)
+ Object.assign(r,{fen:pending.move.before,ply:game.history().length,uci:pending.move.lan,
+  color:pending.move.color,reply:after?.best})
+ rows.push(r);pending=null
+ projection={row:r,fen:game.fen()}
+ if(opts.skill<20)after=null
+ save()
  }
  if(!terminal()&&game.turn()!==side){after??=await search(position(),opts);if(token!==epoch)return
  const m=game.moves({verbose:true}).find(x=>x.lan===after.best);if(!m)throw Error('Respuesta UCI ilegal')
  game.move(m);save()}
- }catch(e){if(token===epoch){$('speech').textContent=e.message+'. Puedes elegir Móvil y reintentar.';$('retry').hidden=false}}
+ }catch(e){if(token===epoch){showSpeech(e.message+'. Puedes elegir Móvil y reintentar.');$('retry').hidden=false}}
  finally{if(token===epoch){busy=false;paint()}}
+ if(projection&&token===epoch&&$('retry').hidden)comment(projection,token)
 }
-function reset(g){elapsed={w:0,b:0};tick=Date.now();epoch++;cancel();game=g;pending=null;rows=[];end='';selected='';side=$('side').value;$('speech').textContent='Otra posición. Otra posibilidad.';save();run()}
+function comment({row,fen}, token){
+ const mode=$('mode').value
+ if(mode==='Silencioso'||rows.length%Number($('frequency').value))return
+ const intensity=Number($('intensity').value), length=$('length').value
+ showSpeech(project(row,mode,rows.length,intensity),'Procedural')
+ const context=narrativeContext(rows,row,fen,game.history())
+ if($('provider').value==='Modelo local'&&neural.ready){
+  scheduler.background(async signal=>{
+   const phrase=await neural.generate(projectionPrompt(context,{mode,intensity,length}),length==='Breve'?48:88)
+   if(!signal.aborted&&epoch===token&&phrase.trim()){
+    showSpeech(phrase.trim().slice(0,420),'Modelo local · '+Math.round(neural.metrics().lastMs)+' ms')
+   }
+  }).catch(()=>{})
+ }
+ if($('provider').value==='Proveedor configurado'&&$('speech').textContent){
+  scheduler.background(async signal=>{
+   const timeout=setTimeout(()=>{if(!signal.aborted&&epoch===token)scheduler.cancelBackground()},9000)
+   try {
+    const response=await fetch('./api/projection',{method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({evento:row,modo:mode,reciente:context.recentSan.slice(-3)}),signal})
+    if(!response.ok)return
+    const {phrase}=await response.json()
+    if(!signal.aborted&&epoch===token&&typeof phrase==='string'&&phrase.trim()){
+     showSpeech(phrase.slice(0,280),'Proveedor configurado')
+    }
+   } finally {clearTimeout(timeout)}
+  }).catch(()=>{})
+ }
+
+}
+function reset(g){elapsed={w:0,b:0};tick=Date.now();epoch++;preemptProjection();cancel();game=g;pending=null;rows=[];end='';selected='';side=$('side').value;showSpeech('Otra posición. Otra posibilidad.');save();run()}
 $('fresh').onclick=()=>reset(new Chess());$('retry').onclick=run
-for(const [id,msg] of [['resign','Rendición'],['draw','Tablas acordadas']])$(id).onclick=()=>{if(terminal())return;epoch++;cancel();pending=null;busy=false;end=msg;game.setHeader('Result',id==='draw'?'1/2-1/2':side==='w'?'0-1':'1-0');save();paint()}
+for(const [id,msg] of [['resign','Rendición'],['draw','Tablas acordadas']])$(id).onclick=()=>{if(terminal())return;epoch++;preemptProjection();cancel();pending=null;busy=false;end=msg;game.setHeader('Result',id==='draw'?'1/2-1/2':side==='w'?'0-1':'1-0');save();paint()}
 $('fen').onclick=()=>$('notation').value=game.fen();$('pgn').onclick=()=>$('notation').value=game.pgn()
 $('load').onclick=()=>{try{const g=new Chess(),s=$('notation').value.trim();if(!s)throw Error();if(s.split(' ')[0].split('/').length===8)g.load(s);else g.loadPgn(s);reset(g)}catch{$('speech').textContent='La notación no es válida.'}}
-ids.forEach(id=>$(id).onchange=()=>{save();paint()})
+ids.forEach(id=>$(id).onchange=()=>{
+ if(['mode','provider','intensity','frequency','length'].includes(id))preemptProjection()
+ if($('mode').value==='Silencioso')showSpeech('')
+ save();paint()
+})
+document.addEventListener('visibilitychange',()=>{
+ tick=Date.now()
+ if(document.hidden){preemptProjection();save()}
+})
+bindModelControls(()=>!busy).catch(error=>{$('model-status').textContent=error.message})
 let touch
 $('board').addEventListener('touchstart',e=>{touch=e.target.closest('.sq')?.dataset.square},{passive:true})
 $('board').addEventListener('touchend',e=>{const t=e.changedTouches[0],to=document.elementFromPoint(t.clientX,t.clientY)?.closest('.sq')?.dataset.square;if(touch&&to&&touch!==to){e.preventDefault();move(touch,to)}},{passive:false})
 run()
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
 inspectHardware().then(h=>{
+ hardware=h
  const gpu=h.webgpu.device?'WebGPU: dispositivo creado':h.webgpu.adapter?'WebGPU: adaptador disponible':'WebGPU: no disponible'
  $('hardware-status').textContent=`Tier ${h.tier} · ${h.profile} · ${gpu}`
- $('hardware-details').textContent=JSON.stringify({wasm:h.wasm,sharedArrayBuffer:h.sharedArrayBuffer,crossOriginIsolated:h.isolated,logicalCores:h.logicalCores,storage:h.storage,webgpu:h.webgpu,notes:h.notes},null,2)
+ $('hardware-details').textContent=JSON.stringify({wasm:h.wasm,sharedArrayBuffer:h.sharedArrayBuffer,crossOriginIsolated:h.isolated,logicalCores:h.logicalCores,microbenchmark:h.microbenchmark,storage:h.storage,webgpu:h.webgpu,notes:h.notes},null,2)
 }).catch(()=>{$('hardware-status').textContent='Detección no disponible; juego en perfil universal.'})
 let branchStep=0
 function showReview(){
  const hist=game.history({verbose:true}),i=Number($('ply').value),m=hist[i-1]
  const pos=new Chess(m?.after||hist[0]?.before||game.fen())
- const row=m&&rows.find(r=>r.fen===m.before)
+ const row=m&&rows.find(r=>r.ply===i||r.ply==null&&r.fen===m.before)
  if(branchStep&&row){pos.load(m.before);for(const lan of row.line.slice(0,branchStep))pos.move(lan)}
  const result=rows.length?Math.round(rows.reduce((n,r)=>n+100*Math.exp(-r.loss/150),0)/rows.length):null
  $('caption').textContent=(m?.san||'Inicio')+(row?' · '+row.category:'')+(branchStep?' · Variante '+branchStep:'')
  $('summary').textContent=result===null?'Sin análisis del jugador':'Precisión estimada '+result+'%. Mayor pérdida: '+rows.reduce((a,b)=>a.loss>=b.loss?a:b).move+'.'
+ $('alternatives').textContent=row?'Mejor alternativa (UCI) '+(row.best||'—')+' · Pérdida '+row.loss+' cp':''
+ const chart=$('evaluation-chart'),ctx=chart.getContext('2d')
+ ctx.clearRect(0,0,chart.width,chart.height)
+ ctx.strokeStyle='#938798';ctx.beginPath();ctx.moveTo(0,chart.height/2);ctx.lineTo(chart.width,chart.height/2);ctx.stroke()
+ ctx.strokeStyle='#ce7797';ctx.beginPath()
+ rows.forEach((row,index)=>{
+  const x=5+index/Math.max(1,rows.length-1)*(chart.width-10)
+  const y=chart.height/2*(1-Math.tanh((row.color==='b'?-row.current:row.current)/400))
+  if(index)ctx.lineTo(x,y);else ctx.moveTo(x,y)
+ })
+ ctx.stroke()
  $('variation').disabled=!row?.line.length
  $('diagram').replaceChildren(...pos.board().flatMap((rank,i)=>rank.map((p,j)=>{const el=document.createElement('span');el.className='sq '+((i+j)%2?'dark ':'')+(p?.color==='w'?'white':'');el.textContent=p?glyph[p.type]:'';return el})))
 }
 $('inspect').onclick=()=>{$('ply').max=game.history().length;$('ply').value=$('ply').max;branchStep=0;showReview();$('viewer').showModal()}
 $('closeReview').onclick=()=>$('viewer').close()
 $('ply').oninput=()=>{branchStep=0;showReview()}
-$('variation').onclick=()=>{const m=game.history({verbose:true})[Number($('ply').value)-1],row=rows.find(r=>r.fen===m.before);branchStep=(branchStep+1)%(row.line.length+1);showReview()}
+$('variation').onclick=()=>{const i=Number($('ply').value),m=game.history({verbose:true})[i-1],row=rows.find(r=>r.ply===i||r.ply==null&&r.fen===m.before);branchStep=(branchStep+1)%(row.line.length+1);showReview()}
 
 setInterval(()=>{const now=Date.now();if(!terminal()&&!document.hidden)elapsed[game.turn()]+=Math.min(1500,now-tick);tick=now;const fmt=t=>new Date(t).toISOString().slice(11,19);$('clocks').textContent='Blancas '+fmt(elapsed.w)+' · Negras '+fmt(elapsed.b)},500)
+
+const archiveKey='nexus-v3-archive'
+function archiveEntries(){
+ try{return JSON.parse(localStorage.getItem(archiveKey))||[]}catch{return []}
+}
+function refreshArchive(){
+ $('archive').replaceChildren(new Option('Seleccionar partida',''),...archiveEntries()
+  .map(entry=>new Option(entry.label,entry.id)))
+}
+$('archive-save').onclick=()=>{
+ try {
+  const pgn=game.pgn(),entries=archiveEntries()
+  const match=entries.find(entry=>entry.pgn===pgn)
+  if(!match)entries.unshift({id:crypto.randomUUID(),label:new Date().toLocaleString()+' · '+game.history().length+' medias jugadas',
+   pgn,side,end,elapsed,rows,pending})
+  localStorage.setItem(archiveKey,JSON.stringify(entries))
+  refreshArchive();$('archive-status').textContent='Partida guardada.'
+ }catch{$('archive-status').textContent='No se pudo guardar la partida.'}
+}
+$('archive-open').onclick=()=>{
+ const entry=archiveEntries().find(entry=>entry.id===$('archive').value)
+ if(!entry)return
+ const restored=new Chess()
+ try{restored.loadPgn(entry.pgn)}catch{$('archive-status').textContent='PGN archivado inválido.';return}
+ epoch++;preemptProjection();cancel()
+ game=restored;({side,end,elapsed,rows,pending}=entry);selected='';tick=Date.now()
+ $('side').value=side;save();run()
+}
+refreshArchive()

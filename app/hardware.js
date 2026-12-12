@@ -29,10 +29,16 @@ export async function inspectHardware() {
       device?.destroy()
     }
   } catch (e) { result.notes.push(`WebGPU probe failed: ${e.message}`) }
-  // Conservative selection; never infer RAM from device names or core counts.
-  if (result.webgpu.device && result.webgpu.features.includes('shader-f16') && result.logicalCores >= 8) { result.tier = 3; result.profile = 'Desktop Neural' }
-  else if (result.webgpu.device) { result.tier = 1; result.profile = 'Mobile Neural' }
-  else if (result.wasm.simd) { result.tier = 0; result.profile = 'Universal (WASM SIMD)' }
+  // A capability probe can select a chess profile. Neural tiers require
+  // a successful inference and are deliberately not inferred here.
+  const started = performance.now()
+  let checksum = 1
+  for (let i = 0; i < 100000; i++) checksum = Math.imul(checksum ^ i, 2654435761)
+  result.microbenchmark = { name: 'integer-mix-100k', ms: performance.now() - started, checksum }
+  if (result.wasm.simd) {
+    result.tier = 1
+    result.profile = 'Mobile Lite'
+  }
   return result
 }
 

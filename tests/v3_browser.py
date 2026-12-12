@@ -1,0 +1,75 @@
+import os
+from playwright.sync_api import sync_playwright
+
+url = os.getenv('NEXUS_URL', 'http://localhost:8765')
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
+    context = browser.new_context(viewport={'width': 428, 'height': 926}, has_touch=True)
+    page = context.new_page()
+    runtime_errors = []
+    external_requests = []
+    page.on('pageerror', lambda error: runtime_errors.append(str(error)))
+    page.on('request', lambda request: external_requests.append(request.url)
+            if not request.url.startswith(url) else None)
+    page.goto(url)
+    page.wait_for_function('navigator.serviceWorker.controller !== null')
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    assert page.evaluate("fetch('./manifest.json').then(r=>r.json()).then(x=>x.display==='standalone')")
+
+    def move(origin, destination):
+        for square in (origin, destination):
+            page.get_by_role('button', name=square, exact=True).tap()
+
+    move('e2', 'e4')
+    page.wait_for_function("document.querySelector('#status').textContent==='Tu turno'")
+    assert 'e4' in page.locator('#history').inner_text()
+    page.get_by_text('Archivo local', exact=True).click()
+    page.locator('#archive-save').click()
+    entry = page.locator('#archive option').nth(1).get_attribute('value')
+    page.locator('#fresh').click()
+    page.locator('#archive').select_option(entry)
+    page.locator('#archive-open').click()
+    assert 'e4' in page.locator('#history').inner_text()
+    page.get_by_text('Importar y exportar', exact=True).click()
+    page.locator('#notation').fill('7k/P7/8/8/8/8/8/7K w - - 0 1')
+    page.locator('#load').click()
+    move('a7', 'a8')
+    page.get_by_role('button', name='Dama', exact=True).click()
+    page.wait_for_function("document.querySelector('#history').textContent.includes('a8=Q')")
+    page.wait_for_function("document.querySelector('#status').textContent==='Tu turno'")
+    print('Archivo, restauración, controles táctiles y promoción: PASS')
+
+    info = page.evaluate('''async () => {
+      const {search,cancel}=await import('./engine.js')
+      const options={full:false,ms:200,depth:15,hash:16}
+      const interrupted=search('startpos',{...options,ms:5000})
+      cancel()
+      try {await interrupted; throw Error('La búsqueda no se canceló')} catch(error) {
+        if(error.name!=='AbortError')throw error
+      }
+      const first=await search('startpos',options)
+      const second=await search('startpos moves e2e4',options)
+      return {first:first.best,second:second.best,lines:Object.keys(second.pv).length}
+    }''')
+    assert info['first'] and info['second'] and info['lines'] == 2
+    print('Cancelación, recuperación y MultiPV:', info)
+
+    if os.getenv('NEXUS_FULL') == '1':
+        full = page.evaluate('''async () => {
+          const {search}=await import('./engine.js')
+          const result=await search('startpos',{full:true,threads:2,ms:400,depth:14,hash:24})
+          return {isolated:crossOriginIsolated,best:result.best,lines:Object.keys(result.pv).length}
+        }''')
+        assert full['best'] and full['lines'] == 2
+        print('Full:', full)
+
+    context.set_offline(True)
+    page.reload()
+    assert 'a8=Q' in page.locator('#history').inner_text()
+    page.locator('#fresh').click()
+    move('d2', 'd4')
+    page.wait_for_function("document.querySelector('#status').textContent==='Tu turno'")
+    assert 'd4' in page.locator('#history').inner_text()
+    assert not runtime_errors, runtime_errors
+    assert not external_requests, external_requests
+    print('Recarga, partida offline y ausencia de solicitudes externas por defecto: PASS')

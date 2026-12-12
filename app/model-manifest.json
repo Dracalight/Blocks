@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "models": [],
+  "candidates": [
+    {
+      "id": "qwen25-05b",
+      "upstream": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct",
+      "license": "Apache-2.0",
+      "parameters": 494000000,
+      "quantization": "q4",
+      "status": "NOT_VERIFIED"
+    }
+  ]
+}

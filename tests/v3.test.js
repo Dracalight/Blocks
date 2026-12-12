@@ -1,0 +1,36 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { narrativeContext, projectionPrompt } from '../app/narrative.js'
+import { ResourceScheduler } from '../app/resource-scheduler.js'
+import { readFile } from 'node:fs/promises'
+
+test('memoria enlaza hechos distantes y conserva las jugadas exactas', () => {
+  const earlier = { ply: 9, move: 'Qxd5', uci: 'd1d5', piece: 'q', capture: 'p', loss: 20 }
+  const current = { ply: 42, move: 'Qe5+', uci: 'e4e5', piece: 'q', check: true, loss: 100 }
+  const rows = [earlier, ...[12, 14, 20, 30].map(ply => ({ ply, move: 'h3', piece: 'p', loss: 10 })), current]
+  const context = narrativeContext(rows, current, 'test-fen', ['Qe5+'])
+  assert.equal(context.related.san, 'Qxd5')
+  assert.equal(context.related.ply, 9)
+  assert.equal(context.current.uci, 'e4e5')
+  assert.equal(context.immediate.length, 3)
+  const [, user] = projectionPrompt(context, { mode: 'Filósofo', intensity: 2, length: 'Breve' })
+  assert.equal(JSON.parse(user.content).partida.related.san, 'Qxd5')
+})
+
+test('el coordinador cancela el trabajo anterior y descarta sesiones obsoletas', async () => {
+  const scheduler = new ResourceScheduler()
+  const token = scheduler.newGame()
+  const first = scheduler.background(signal => new Promise(resolve =>
+    signal.addEventListener('abort', () => resolve(signal.aborted), { once: true })))
+  assert.equal(await scheduler.background(async () => 'ready'), 'ready')
+  assert.equal(await first, true)
+  scheduler.newGame()
+  assert.equal(scheduler.current(token), false)
+})
+
+test('el catálogo del repositorio coincide con el servido por la PWA', async () => {
+  const root = new URL('../', import.meta.url)
+  const manifest = await readFile(new URL('MODEL_MANIFEST.json', root), 'utf8')
+  assert.equal(await readFile(new URL('app/model-manifest.json', root), 'utf8'), manifest)
+  assert.equal(JSON.parse(manifest).schema, 1)
+})

@@ -1,11 +1,72 @@
-// Runtime contract. No model is bundled or silently downloaded. A backend must
-// implement actual inference before it can report ready/accelerated.
 export class NeuralRuntime {
-  constructor() { this.backend = 'procedural'; this.model = null; this.ready = false; this.controller = null }
-  async detect() { return { webgpu: !!navigator.gpu, wasm: typeof WebAssembly === 'object' } }
-  async loadModel() { throw new Error('No local model runtime is installed. Procedural projections remain available offline.') }
-  async generate() { throw new Error('No local model runtime is installed.') }
-  cancel() { this.controller?.abort(); this.controller = null }
-  async unload() { this.cancel(); this.model = null; this.ready = false; this.backend = 'procedural' }
-  metrics() { return { ready: this.ready, backend: this.backend, model: this.model, measured: false } }
+  #worker
+  #request = 0
+  #pending = new Map()
+  #last
+  model
+  backend
+  ready = false
+
+  async loadModel(model, device) {
+    this.unload()
+    this.#worker = new Worker(new URL('./neural-worker.js', import.meta.url), { type: 'module' })
+    this.#worker.onmessage = ({ data }) => {
+      const request = this.#pending.get(data.id)
+      if (!request) return
+      this.#pending.delete(data.id)
+      clearTimeout(request.timer)
+      if (data.error) request.reject(Error(data.error))
+      else request.resolve(data.result)
+    }
+    this.#worker.onerror = () => this.unload(Error('No se pudo iniciar el runtime neuronal'))
+    try {
+      await this.#send('load', { model, device }, 180000)
+      this.model = model.id
+      this.backend = device
+      const smoke = await this.#send('generate', {
+        messages: [{ role: 'user', content: 'Completa en español: El ajedrez es' }], maxTokens: 8
+      }, 45000)
+      if (!smoke.text.trim()) throw Error('La prueba de inferencia devolvió texto vacío')
+      this.#last = smoke
+      this.ready = true
+    } catch (error) {
+      this.unload()
+      throw error
+    }
+  }
+
+  async generate(messages, maxTokens) {
+    if (!this.ready) throw Error('Modelo sin cargar')
+    this.#last = await this.#send('generate', { messages, maxTokens }, 45000)
+    return this.#last.text
+  }
+
+  cancel() {
+    if (this.#pending.size) this.unload()
+  }
+
+  unload(error = new DOMException('Cancelado', 'AbortError')) {
+    this.#worker?.terminate()
+    this.#worker = undefined
+    for (const request of this.#pending.values()) {
+      clearTimeout(request.timer)
+      request.reject(error)
+    }
+    this.#pending.clear()
+    this.ready = false
+    this.model = this.backend = this.#last = undefined
+  }
+
+  metrics() {
+    return { ready: this.ready, model: this.model, backend: this.backend, lastMs: this.#last?.ms }
+  }
+
+  #send(type, payload, timeout) {
+    return new Promise((resolve, reject) => {
+      const id = ++this.#request
+      const timer = setTimeout(() => this.unload(Error('Tiempo de inferencia agotado')), timeout)
+      this.#pending.set(id, { resolve, reject, timer })
+      this.#worker.postMessage({ type, id, ...payload })
+    })
+  }
 }
