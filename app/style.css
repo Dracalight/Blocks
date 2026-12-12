@@ -12,3 +12,5 @@ main{padding-bottom:max(24px,env(safe-area-inset-bottom))}
 [data-appearance=Clara] dialog{color:#2f2430;background:#f5ebed}
 
 #speech,#narrative-summary{overflow-wrap:anywhere}
+
+.sq small{text-shadow:none}

@@ -1,3 +1,8 @@
+Viewport 320×568: tablero 296 px, sin overflow
+Viewport 390×844: tablero 366 px, sin overflow
+Viewport 428×926: tablero 404 px, sin overflow
+Viewport 926×428: tablero 546 px, sin overflow
+Viewport 1440×900: tablero 620 px, sin overflow
 Archivo, restauración, controles táctiles y promoción: PASS
 Cancelación, recuperación y MultiPV: {'first': 'd2d4', 'second': 'e7e5', 'lines': 2}
 Full: {'isolated': False, 'best': 'e2e4', 'lines': 2}

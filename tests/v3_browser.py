@@ -17,7 +17,15 @@ with sync_playwright() as playwright:
       const { inspectHardware } = await import('./hardware.js')
       return (await inspectHardware()).wasm.simd
     }''')
-    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    for width, height in ((320, 568), (390, 844), (428, 926), (926, 428), (1440, 900)):
+        page.set_viewport_size({'width': width, 'height': height})
+        dimensions = page.evaluate("""() => ({
+          scroll: document.documentElement.scrollWidth,
+          board: Math.round(document.querySelector('#board').getBoundingClientRect().width)
+        })""")
+        assert dimensions['scroll'] <= width and dimensions['board'] <= width, dimensions
+        print(f"Viewport {width}×{height}: tablero {dimensions['board']} px, sin overflow")
+    page.set_viewport_size({'width': 428, 'height': 926})
     assert page.evaluate("fetch('./manifest.json').then(r=>r.json()).then(x=>x.display==='standalone')")
 
     def move(origin, destination):
