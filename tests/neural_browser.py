@@ -11,6 +11,7 @@ with sync_playwright() as playwright, TemporaryDirectory(prefix="nexus-browser-"
         profile, executable_path=executable, args=['--no-sandbox'], viewport={'width': 428, 'height': 926})
     browser = context.browser
     page = context.new_page()
+    page.on('console', lambda message: print('CONSOLE', message.text, flush=True) if message.type == 'error' else None)
     page.on('pageerror', lambda error: print('PAGE_ERROR', error, flush=True))
     page.on('requestfailed', lambda request: print('FETCH_ERROR', request.url, request.failure, flush=True))
     page.goto(url)

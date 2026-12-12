@@ -102,7 +102,9 @@ async function run(){
  }
  if(!terminal()&&game.turn()!==side){after??=await search(position(),opts);if(token!==epoch)return
  const m=game.moves({verbose:true}).find(x=>x.lan===after.best);if(!m)throw Error('Respuesta UCI ilegal')
- game.move(m);save()}
+ game.move(m)
+ if(projection)Object.assign(projection.row,{actualReplySan:m.san,actualReplyUci:m.lan})
+ save()}
  }catch(e){if(token===epoch){showSpeech(e.message+'. Puedes elegir Móvil y reintentar.');$('retry').hidden=false}}
  finally{if(token===epoch){busy=false;paint()}}
  if(projection&&token===epoch&&$('retry').hidden)comment(projection,token)
@@ -112,7 +114,7 @@ function comment({row,fen}, token){
  if(mode==='Silencioso'||rows.length%Number($('frequency').value))return
  const intensity=Number($('intensity').value), length=$('length').value
  showSpeech(project(row,mode,rows.length,intensity),'Procedural')
- const context=narrativeContext(rows,row,fen,game.history())
+ const context=narrativeContext(rows,row,fen,game.history().slice(0,row.ply))
  if($('provider').value==='Modelo local'&&neural.ready){
   scheduler.background(async signal=>{
    const phrase=await neural.generate(projectionPrompt(context,{mode,intensity,length}),length==='Breve'?48:88)

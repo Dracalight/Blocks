@@ -1,4 +1,4 @@
-import { env, pipeline } from './vendor/transformers.web.min.js'
+import { AutoModelForCausalLM, AutoTokenizer, env, TextGenerationPipeline } from './vendor/transformers.web.min.js'
 
 env.allowRemoteModels = false
 env.allowLocalModels = true
@@ -22,9 +22,11 @@ self.onmessage = async ({ data }) => {
     if (data.type === 'load') {
       const { model, device } = data
       configureWasm(device)
-      generator = await pipeline('text-generation', model.id + '-' + model.revision, {
-        device, dtype: model.quantization, local_files_only: true
-      })
+      const modelPath = model.id + '-' + model.revision
+      const options = { device, dtype: model.quantization, local_files_only: true }
+      const tokenizer = await AutoTokenizer.from_pretrained(modelPath, options)
+      const decoder = await AutoModelForCausalLM.from_pretrained(modelPath, options)
+      generator = new TextGenerationPipeline({ task: 'text-generation', model: decoder, tokenizer })
       self.postMessage({ id, result: true })
     } else if (data.type === 'generate') {
       if (!Array.isArray(data.messages) || JSON.stringify(data.messages).length > 12000 ||
@@ -41,6 +43,7 @@ self.onmessage = async ({ data }) => {
       self.postMessage({ id, result: { text, ms: performance.now() - started } })
     }
   } catch (error) {
+    console.error(error)
     self.postMessage({ id, error: error.message })
   }
 }

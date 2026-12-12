@@ -7,6 +7,7 @@ export function narrativeContext(rows, current, fen, history) {
     lossCp: row.loss, captured: row.capture, check: row.check,
     pieceOffered: Boolean(row.sacrifice),
     engineAlternativeUci: row.best, engineReplyUci: row.reply,
+    actualReplySan: row.actualReplySan, actualReplyUci: row.actualReplyUci,
     opponentChecksOrCaptures: row.threats?.slice(0, 6)
   })
   const older = rows.slice(0, -4)
