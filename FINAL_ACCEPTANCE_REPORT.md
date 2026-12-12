@@ -7,6 +7,7 @@ Estado global **INCOMPLETE**. La verificación registra el alcance de cada resul
 | Ajedrez y persistencia verificados en Chromium Linux | PASS |
 | Stockfish Lite y Full operativo con MultiPV | PASS |
 | Proyectadas procedurales y memoria estructurada | PASS |
+| Inferencia real WASM local y offline en Chromium Linux | PASS |
 | Inferencia real en un perfil móvil compatible | NOT_VERIFIED |
 | Proyectadas locales evaluadas sobre al menos 150 acontecimientos | NOT_RUN |
 | Juego offline tras preparar recursos en Chromium | PASS |

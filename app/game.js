@@ -3,7 +3,7 @@ import {search,cancel} from './engine.js'
 import {analyze,project} from './analyzer.js'
 import {inspectHardware} from './hardware.js'
 import {ResourceScheduler} from './resource-scheduler.js'
-import {narrativeContext, projectionIsProse, projectionPrompt} from './narrative.js'
+import {narrativeContext, projectionIsProse, projectionPrompt, unsupportedNotation} from './narrative.js'
 import {bindModelControls, neural} from './model-controls.js'
 const scheduler = new ResourceScheduler()
 let hardware
@@ -120,10 +120,10 @@ function comment({row,fen}, token){
   scheduler.background(async signal=>{
    const phrase=await neural.generate(projectionPrompt(context,{mode,intensity,length}),length==='Breve'?32:48)
    if(!signal.aborted&&epoch===token){
-    if(projectionIsProse(phrase)){
+    if(projectionIsProse(phrase)&&!unsupportedNotation(phrase,context).length){
      showSpeech(phrase.trim().slice(0,420),'Modelo local · '+Math.round(neural.metrics().lastMs)+' ms')
     }else{
-     $('model-status').textContent='La respuesta neuronal no pasó el filtro de formato. Se conservó la proyectada procedural.'
+     $('model-status').textContent='La respuesta neuronal no pasó la revisión automática. Se conservó la proyectada procedural.'
     }
    }
   }).catch(error=>{
@@ -190,12 +190,22 @@ inspectHardware().then(h=>{
  $('hardware-status').textContent=`Tier ${h.tier} · ${h.profile} · ${gpu}`
  $('hardware-details').textContent=JSON.stringify({wasm:h.wasm,sharedArrayBuffer:h.sharedArrayBuffer,crossOriginIsolated:h.isolated,logicalCores:h.logicalCores,microbenchmark:h.microbenchmark,storage:h.storage,webgpu:h.webgpu,notes:h.notes},null,2)
 }).catch(()=>{$('hardware-status').textContent='Detección no disponible; juego en perfil universal.'})
-let branchStep=0
+let branchStep=0,variationIndex=0
+function variations(row){return row?.variants?.length?row.variants:row?.line?.length?[{line:row.line}]:[]}
 function showReview(){
  const hist=game.history({verbose:true}),i=Number($('ply').value),m=hist[i-1]
  const pos=new Chess(m?.after||hist[0]?.before||game.fen())
  const row=m&&rows.find(r=>r.ply===i||r.ply==null&&r.fen===m.before)
- if(branchStep&&row){pos.load(m.before);for(const lan of row.line.slice(0,branchStep))pos.move(lan)}
+ const choices=variations(row)
+ const branch=choices[variationIndex]
+ if(branchStep&&branch){pos.load(m.before);for(const lan of branch.line.slice(0,branchStep))pos.move(lan)}
+ $('variant-choice').replaceChildren(...choices.map((variant,index)=>{
+  const first=new Chess(m.before).move(variant.line[0]).san
+  const score=variant.type==='mate'?' · mate '+variant.value:variant.type==='cp'?' · '+variant.value+' cp':''
+  return new Option(first+score,index)
+ }))
+ $('variant-choice').value=String(variationIndex)
+ $('variant-choice').disabled=choices.length<2
  const result=rows.length?Math.round(rows.reduce((n,r)=>n+100*Math.exp(-r.loss/150),0)/rows.length):null
  $('caption').textContent=(m?.san||'Inicio')+(row?' · '+row.category:'')+(branchStep?' · Variante '+branchStep:'')
  $('summary').textContent=result===null?'Sin análisis del jugador':'Precisión estimada '+result+'%. Mayor pérdida: '+rows.reduce((a,b)=>a.loss>=b.loss?a:b).move+'.'
@@ -216,10 +226,10 @@ function showReview(){
   if(index)ctx.lineTo(x,y);else ctx.moveTo(x,y)
  })
  ctx.stroke()
- $('variation').disabled=!row?.line.length
+ $('variation').disabled=!branch?.line.length
  $('diagram').replaceChildren(...pos.board().flatMap((rank,i)=>rank.map((p,j)=>{const el=document.createElement('span');el.className='sq '+((i+j)%2?'dark ':'')+(p?.color==='w'?'white':'');el.textContent=p?glyph[p.type]:'';return el})))
 }
-$('inspect').onclick=()=>{$('ply').max=game.history().length;$('ply').value=$('ply').max;branchStep=0;showReview();$('viewer').showModal()}
+$('inspect').onclick=()=>{$('ply').max=game.history().length;$('ply').value=$('ply').max;branchStep=variationIndex=0;showReview();$('viewer').showModal()}
 $('summarize').onclick=()=>{
  const final=terminal()
  if(!final||!rows.length||!neural.ready||neural.generating||$('mode').value==='Silencioso')return
@@ -235,14 +245,17 @@ $('summarize').onclick=()=>{
  $('narrative-summary').textContent='Generando resumen…'
  scheduler.background(async signal=>{
   const result=await neural.generate(messages,56)
-  if(token===epoch&&!signal.aborted&&$('mode').value!=='Silencioso')summaryText=projectionIsProse(result)?result.trim().slice(0,600):'La respuesta neuronal no pasó el filtro de formato.'
+  if(token===epoch&&!signal.aborted&&$('mode').value!=='Silencioso')summaryText=projectionIsProse(result)&&!unsupportedNotation(result,context).length?result.trim().slice(0,600):'La respuesta neuronal no pasó la revisión automática.'
  }).catch(error=>{
   if(token===epoch&&error.name!=='AbortError')summaryText=error.message
  }).finally(()=>{if(token===epoch)showReview()})
 }
 $('closeReview').onclick=()=>$('viewer').close()
-$('ply').oninput=()=>{branchStep=0;showReview()}
-$('variation').onclick=()=>{const i=Number($('ply').value),m=game.history({verbose:true})[i-1],row=rows.find(r=>r.ply===i||r.ply==null&&r.fen===m.before);branchStep=(branchStep+1)%(row.line.length+1);showReview()}
+$('ply').oninput=()=>{branchStep=variationIndex=0;showReview()}
+$('variant-choice').onchange=()=>{
+ variationIndex=Number($('variant-choice').value);branchStep=0;showReview()
+}
+$('variation').onclick=()=>{const i=Number($('ply').value),m=game.history({verbose:true})[i-1],row=rows.find(r=>r.ply===i||r.ply==null&&r.fen===m.before);branchStep=(branchStep+1)%(variations(row)[variationIndex].line.length+1);showReview()}
 
 setInterval(()=>{const now=Date.now();if(!terminal()&&!document.hidden)elapsed[game.turn()]+=Math.min(1500,now-tick);tick=now;const fmt=t=>new Date(t).toISOString().slice(11,19);$('clocks').textContent='Blancas '+fmt(elapsed.w)+' · Negras '+fmt(elapsed.b)},500)
 

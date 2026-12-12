@@ -27,6 +27,13 @@ with sync_playwright() as playwright:
     move('e2', 'e4')
     page.wait_for_function("document.querySelector('#status').textContent==='Tu turno'")
     assert 'e4' in page.locator('#history').inner_text()
+    page.locator('#inspect').click()
+    page.locator('#ply').fill('1')
+    assert page.locator('#variant-choice option').count() == 2
+    page.locator('#variant-choice').select_option('1')
+    page.locator('#variation').click()
+    assert 'Variante 1' in page.locator('#caption').inner_text()
+    page.locator('#closeReview').click()
     page.get_by_text('Archivo local', exact=True).click()
     page.locator('#archive-save').click()
     entry = page.locator('#archive option').nth(1).get_attribute('value')

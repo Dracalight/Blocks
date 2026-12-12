@@ -13,7 +13,8 @@ export function analyze(move,before,after,legal,game){
  const chance=cp=>1/(1+Math.exp(-cp/180))
  const threats=game.moves({verbose:true}).filter(m=>m.captured||m.san.includes('+')).map(m=>m.san)
  const category=game.isCheckmate()?'CHECKMATE':legal===1?'FORCED':justified?'BRILLIANT':onlyStrong?'GREAT':best?'BEST':previous>200&&current<50?'MISSED_OPPORTUNITY':loss>=200?'BLUNDER':loss>=100?'MISTAKE':loss>=50?'INACCURACY':loss<=15?'EXCELLENT':'GOOD'
- return {piece:move.piece,material,phase:game.board().flat().filter(Boolean).length<=12?'final':game.moveNumber()<=10?'apertura':'medio juego',sacrifice,threats,chanceBefore:chance(previous),chanceAfter:chance(current),move:move.san,category,previous,current,loss,best:before.best,line:before.pv[1]?.line||[],capture:move.captured,check:game.isCheck(),promotion:move.promotion}
+ const variants=Object.values(before.pv).filter(info=>info.line?.length)
+ return {variants,piece:move.piece,material,phase:game.board().flat().filter(Boolean).length<=12?'final':game.moveNumber()<=10?'apertura':'medio juego',sacrifice,threats,chanceBefore:chance(previous),chanceAfter:chance(current),move:move.san,category,previous,current,loss,best:before.best,line:before.pv[1]?.line||[],capture:move.captured,check:game.isCheck(),promotion:move.promotion}
 }
 export function project(row,mode,index,intensity=2){
  if(mode==='Silencioso')return ''

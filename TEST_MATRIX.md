@@ -10,6 +10,7 @@
 | Full con dos hilos | [Chromium con aislamiento](results/v3-browser-isolated.txt) | PASS |
 | asm.js resuelve una posición real con MultiPV al forzar la ruta sin SIMD en Chromium | [Evidencia Tier 0](results/v3-tier0.txt) | PASS |
 | Corpus de 200 acontecimientos | [JSONL con evaluaciones de Stockfish](results/v3-projections.jsonl) | PASS |
+| Descarga verificada de pesos, carga local, inferencia tras recarga offline y eliminación de modelo | [GitHub Actions](https://github.com/Dracalight/Blocks/actions/runs/48945794422) | PASS |
 | Instalar desde Safari y jugar offline | [Protocolo iOS](IOS_VALIDATION.md) | PENDING_OWNER_VALIDATION |
 | Robustez física iPad y Android | [Compatibilidad](HARDWARE_COMPATIBILITY.md) | NOT_RUN |
 | Comparación neuronal sobre 150 acontecimientos | [Protocolo de calidad](PROJECTION_QUALITY_REPORT.md) | NOT_RUN |

@@ -10,3 +10,9 @@ El corpus reproducible cubre 200 acontecimientos de cinco aperturas. Stockfish L
 | Relación distante producida en prosa y validada por un lector | NOT_VERIFIED |
 
 Para la comparación ciega, el lector registra puntuaciones de 0 a 4 en originalidad, coherencia, factualidad, variedad y profundidad, y cita los hechos que considere incorrectos con SAN y ply. Junto a cada texto se conservan latencia, modelo, backend, número de tokens pedido e identificador del evento. La inspección distingue una metáfora de una afirmación sobre la partida y verifica cualquier memoria distante contra las jugadas registradas.
+
+## Muestra inicial de seis contextos
+
+WASM en Chromium Linux generó texto en los seis contextos offline. El modelo repitió el comienzo del JSON en los seis. El formato de prosa fue **FAIL** para esa muestra. Las seis salidas procedurales cumplieron el filtro de formato. El resultado motivó el paso a una descripción breve en prosa y la validación automática de formato y notación explícita. Ni la detección de notación ni el filtro de formato cubren la factualidad semántica o la calidad literaria.
+
+El workflow de comparación usa las mismas entradas para el procedural y para SmolLM2, distribuidas por índices del corpus. [Ensayo de 150 acontecimientos](https://github.com/Dracalight/Blocks/actions/runs/48946380839)

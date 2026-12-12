@@ -55,3 +55,14 @@ export function projectionIsProse(text) {
   return /[.!?…»”"]$/.test(phrase) && /\p{L}+(?:\s+[^\s]*\p{L}+){3}/u.test(phrase) &&
     !/[{}\[\]`]/.test(phrase) && !/^(personalidad|fen|intensidad|longitud|posición en fen|jugada actual)\s*:/i.test(phrase)
 }
+
+export function unsupportedNotation(text, context) {
+  const candidates = [...text.matchAll(/(?:^|[^\p{L}\p{N}])((?:[KQRBN][a-h1-8]{0,2}x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][18]=[QRBN]|O-O(?:-O)?|[a-h][1-8][a-h][1-8][qrbn]?)[+#]?)(?=$|[^\p{L}\p{N}])/gu)]
+    .map(match => match[1])
+  const played = [context.current, context.related, ...context.immediate, ...context.strategic]
+    .filter(Boolean)
+    .flatMap(row => [row.san, row.uci, row.actualReplySan, row.actualReplyUci])
+    .filter(Boolean)
+  const allowed = new Set([...played, ...context.recentSan, ...played.map(move => move.replace(/[+#]$/, ''))])
+  return [...new Set(candidates.filter(move => !allowed.has(move)))]
+}
