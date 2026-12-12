@@ -1,0 +1,12 @@
+# Calidad de proyectadas
+
+El corpus reproducible cubre 200 acontecimientos de cinco aperturas. Stockfish Lite NNUE analiza cada posición a profundidad 9 y MultiPV 3. Para cubrir errores y alternativas, el generador intercala selecciones de otras variantes y jugadas legales deterministas. La muestra contiene 152 cadenas procedurales distintas y 54 contextos con un recuerdo distante. La latencia mediana procedural observada es 0,0032 ms en Node. Estos recuentos describen diversidad superficial y selección de memoria. La corrección literaria o factual requiere revisión de respuestas.
+
+| Evaluación | Estado |
+|---|---|
+| 200 acontecimientos legales con contexto y baseline procedural | PASS |
+| Revisión humana de originalidad, profundidad, coherencia y fidelidad factual | NOT_RUN |
+| Comparación neural vs. procedural sobre al menos 150 eventos | NOT_RUN |
+| Relación distante producida en prosa y validada por un lector | NOT_VERIFIED |
+
+Para la comparación ciega, el lector registra puntuaciones de 0 a 4 en originalidad, coherencia, factualidad, variedad y profundidad, y cita los hechos que considere incorrectos con SAN y ply. Junto a cada texto se conservan latencia, modelo, backend, número de tokens pedido e identificador del evento. La inspección distingue una metáfora de una afirmación sobre la partida y verifica cualquier memoria distante contra las jugadas registradas.

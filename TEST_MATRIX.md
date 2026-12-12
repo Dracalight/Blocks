@@ -1,0 +1,15 @@
+# Matriz de pruebas V3
+
+| Prueba | Comando o evidencia | Estado |
+|---|---|---|
+| Legalidad, enroque, al paso, cuatro promociones, ahogado, mate, material, 50 movimientos y repetición | `npm test` | PASS |
+| Serialización PGN y análisis básico | `npm test` | PASS |
+| Memoria distante y cancelación del coordinador | `npm test` | PASS |
+| Partida, promoción con toque, archivo, recuperación de sesión, cancelación UCI, MultiPV, Full y juego offline | [Chromium sin aislamiento](results/v3-browser-single.txt) | PASS |
+| Full con dos hilos | [Chromium con aislamiento](results/v3-browser-isolated.txt) | PASS |
+| Corpus de 200 acontecimientos | [JSONL con evaluaciones de Stockfish](results/v3-projections.jsonl) | PASS |
+| Instalar desde Safari y jugar offline | [Protocolo iOS](IOS_VALIDATION.md) | PENDING_OWNER_VALIDATION |
+| Robustez física iPad y Android | [Compatibilidad](HARDWARE_COMPATIBILITY.md) | NOT_RUN |
+| Comparación neuronal sobre 150 acontecimientos | [Protocolo de calidad](PROJECTION_QUALITY_REPORT.md) | NOT_RUN |
+
+Para reproducir el navegador instala Python Playwright y Chromium. Sirve `app` en localhost:8765. Usa `NEXUS_FULL=1 python tests/v3_browser.py` después de `npm run maximum`. Para activar aislamiento ejecuta `python scripts/serve-isolated.py` y fija `NEXUS_URL=http://127.0.0.1:8766`.

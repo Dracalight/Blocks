@@ -1,0 +1,1 @@
+{'engineMs': 1039.100000000035, 'framesPerSecond': 54.855163121930595, 'dialogueMs': 0.0008999999999650754, 'clickToNextFrameMs': 3.400000000023283, 'mainHeapBytes': 2413926}
