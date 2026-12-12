@@ -55,6 +55,31 @@ with sync_playwright() as playwright, TemporaryDirectory(prefix="nexus-browser-"
     if not 1 <= limit <= len(corpus) or not 0 <= shard < shard_count <= limit:
         raise ValueError('Límite o partición de corpus inválidos')
     sample = [corpus[i * len(corpus) // limit] for i in range(shard, limit, shard_count)]
+    if os.getenv('NEXUS_LORE_AUDIT') == '1':
+        sample = [next(row for row in corpus if predicate(row['context']['current'])) for predicate in (
+            lambda event: bool(event.get('captured')),
+            lambda event: event['classification'] == 'MISSED_OPPORTUNITY',
+            lambda event: event['classification'] == 'BRILLIANT',
+        )]
+        endings = page.evaluate('''async () => {
+          const {Chess} = await import('./chess.js')
+          const {narrativeContext} = await import('./narrative.js')
+          const {mittensOutcome} = await import('./character-lore.js')
+          const game = new Chess()
+          for (const san of ['f3', 'e5', 'g4', 'Qh4#']) game.move(san)
+          if(!game.isCheckmate()) throw Error('La partida de prueba debe acabar en mate')
+          const last = game.history({verbose: true}).at(-1)
+          const mate = {...narrativeContext([], null, game.fen(), game.history()),
+            lastMove: {san: last.san, uci: last.lan, side: last.color}, result: 'Jaque mate'}
+          const drawn = new Chess('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1')
+          if(!drawn.isStalemate()) throw Error('La posición de prueba debe ser ahogado')
+          return [
+            {...mate, outcome: mittensOutcome('0-1', 'b')},
+            {...mate, outcome: mittensOutcome('0-1', 'w')},
+            {...narrativeContext([], null, drawn.fen(), []), outcome: 'draw', result: 'Ahogado'}
+          ]
+        }''')
+        sample.extend({'count': 201 + index, 'context': ending} for index, ending in enumerate(endings))
     output = []
     evidence = {'browser': browser.version if browser else page.evaluate('navigator.userAgent'),
                 'online': observed, 'offline': offline_status, 'model': online_model, 'sample': output}
@@ -65,11 +90,11 @@ with sync_playwright() as playwright, TemporaryDirectory(prefix="nexus-browser-"
     for row in sample:
         result = page.evaluate('''async (context) => {
           const {neural} = await import('./model-controls.js')
-          const {projectionIsProse,projectionPrompt} = await import('./narrative.js')
+          const {projectionIsProse,projectionPrompt,unsupportedNotation} = await import('./narrative.js')
           const prompt = projectionPrompt(context, {mode: 'Filósofo', intensity: 2, length: 'Breve'})
           const neuralText = await neural.generate(prompt, 32)
           if (!neuralText.trim()) throw Error('La generación devolvió texto vacío')
-          return {neuralText, formatAccepted: projectionIsProse(neuralText), ...neural.metrics()}
+          return {neuralText, formatAccepted: projectionIsProse(neuralText), unsupported: unsupportedNotation(neuralText, context), ...neural.metrics()}
         }''', row['context'])
         output.append({**row, **result, 'neuralStatus': 'PASS', 'network': 'offline'})
         persist()

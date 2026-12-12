@@ -4,11 +4,15 @@ import {analyze,project} from './analyzer.js'
 import {inspectHardware} from './hardware.js'
 import {ResourceScheduler} from './resource-scheduler.js'
 import {narrativeContext, projectionIsProse, projectionPrompt, unsupportedNotation} from './narrative.js'
+import {mittensOutcome, proceduralEnding, readLoreJournal, rememberEnding} from './character-lore.js'
 import {bindModelControls, neural} from './model-controls.js'
 const scheduler = new ResourceScheduler()
 let hardware
 let summaryText = ''
 let resumeSearch = false
+const newGameId = () => globalThis.crypto?.randomUUID?.() ?? Date.now() + '-' + Math.random()
+let gameId = newGameId()
+let closing = null
 function preemptProjection() {
  scheduler.cancelBackground()
  neural.cancel()
@@ -21,8 +25,8 @@ const $=id=>document.getElementById(id), ids=['side','mode','profile','ms','dept
 let elapsed={w:0,b:0},tick=Date.now()
 let game=new Chess(), rows=[], end='', selected='', busy=false, epoch=0, side='w', pending=null
 const glyph={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'}
-function save(){try{localStorage.setItem('nexus1',JSON.stringify({pgn:game.pgn(),elapsed,end,side,rows,pending,settings:Object.fromEntries(ids.map(id=>[id,$(id).value]))}))}catch{$('speech').textContent='Almacenamiento local lleno.'}}
-try{const s=JSON.parse(localStorage.nexus1);game.loadPgn(s.pgn);elapsed=s.elapsed||elapsed;({rows,end,side,pending}=s);for(const id of ids)if(s.settings?.[id]!==undefined)$(id).value=s.settings[id]}catch{}
+function save(){try{localStorage.setItem('nexus1',JSON.stringify({pgn:game.pgn(),elapsed,end,side,rows,pending,gameId,closing,settings:Object.fromEntries(ids.map(id=>[id,$(id).value]))}))}catch{$('speech').textContent='Almacenamiento local lleno.'}}
+try{const s=JSON.parse(localStorage.nexus1);game.loadPgn(s.pgn);elapsed=s.elapsed||elapsed;({rows,end,side,pending}=s);gameId=s.gameId||gameId;closing=s.closing||null;for(const id of ids)if(s.settings?.[id]!==undefined)$(id).value=s.settings[id]}catch{}
 function terminal(){return end||(game.isCheckmate()?'Jaque mate':game.isStalemate()?'Ahogado':game.isDraw()?'Tablas':'')}
 function paint(){
  const squares=game.board().flatMap((rank,i)=>rank.map((piece,j)=>({piece,s:String.fromCharCode(97+j)+(8-i),dark:(i+j)%2})))
@@ -75,7 +79,7 @@ function position(){const hist=game.history({verbose:true});return 'fen '+(hist[
 const number=(id,min,max)=>Math.min(max,Math.max(min,Math.floor(Number($(id).value)||min)))
 async function run(){
  const token=++epoch;preemptProjection();cancel();busy=Boolean(pending||!terminal()&&game.turn()!==side);$('retry').hidden=true;paint()
- if(!busy){if($('mode').value==='Silencioso')showSpeech('');return}
+ if(!busy){if(terminal())finishProjection(token,false);else if($('mode').value==='Silencioso')showSpeech('');return}
  const automatic=$('profile').value==='Automático'
  const full=$('profile').value==='Mittens Killer'
  const opts={ms:automatic?(hardware?.wasm.simd?650:450):number('ms',100,30000),
@@ -108,7 +112,9 @@ async function run(){
  save()}
  }catch(e){if(token===epoch){showSpeech(e.message+'. Puedes elegir Móvil y reintentar.');$('retry').hidden=false}}
  finally{if(token===epoch){busy=false;paint()}}
- if(projection&&token===epoch&&$('retry').hidden)comment(projection,token)
+ if(token!==epoch)return
+ if(terminal())finishProjection(token)
+ else if(projection&&$('retry').hidden)comment(projection,token)
 }
 function comment({row,fen}, token){
  const mode=$('mode').value
@@ -116,20 +122,7 @@ function comment({row,fen}, token){
  const intensity=Number($('intensity').value), length=$('length').value
  const context=narrativeContext(rows,row,fen,game.history().slice(0,row.ply))
  showSpeech(project(row,mode,rows.length,intensity,context),'Procedural')
- if($('provider').value==='Modelo local'&&neural.ready&&neural.projectionEligible){
-  scheduler.background(async signal=>{
-   const phrase=await neural.generate(projectionPrompt(context,{mode,intensity,length}),length==='Breve'?32:48)
-   if(!signal.aborted&&epoch===token){
-    if(projectionIsProse(phrase)&&!unsupportedNotation(phrase,context).length){
-     showSpeech(phrase.trim().slice(0,420),'Modelo local · '+Math.round(neural.metrics().lastMs)+' ms')
-    }else{
-     $('model-status').textContent='La respuesta neuronal no pasó la revisión automática. Se conservó la proyectada procedural.'
-    }
-   }
-  }).catch(error=>{
-   if(epoch===token&&error.name!=='AbortError')$('model-status').textContent=error.message+'. Se mostró la proyectada procedural.'
-  }).finally(()=>{if(epoch===token&&$('viewer').open)showReview()})
- }
+ neuralComment(context,token,{mode,intensity,length,journal:readLoreJournal(localStorage),gameId})
  if($('provider').value==='Proveedor configurado'&&$('speech').textContent){
   scheduler.background(async signal=>{
    const timeout=setTimeout(()=>{if(!signal.aborted&&epoch===token)scheduler.cancelBackground()},9000)
@@ -146,20 +139,64 @@ function comment({row,fen}, token){
  }
 
 }
+function finalContext(){
+ const result=game.isCheckmate()?(game.turn()==='w'?'0-1':'1-0'):
+  game.isDraw()?'1/2-1/2':game.getHeaders().Result
+ const history=game.history({verbose:true})
+ const last=history.at(-1)
+ const context=narrativeContext(rows,rows.at(-1),game.fen(),history.map(move=>move.san))
+ return {...context,outcome:mittensOutcome(result,side),result:terminal(),lastMove:last?
+  {san:last.san,uci:last.lan,side:last.color}:null}
+}
+function finishProjection(token, fresh=true){
+ const context=finalContext()
+ if(!context.outcome)return
+ if(fresh&&!end.startsWith('Partida importada'))rememberEnding(localStorage,gameId,context.outcome)
+ if(closing?.outcome!==context.outcome||!closing.text){
+  closing={outcome:context.outcome,text:proceduralEnding(context.outcome),source:'Procedural · Cierre de Mittens'}
+  save()
+ }
+ showSpeech(closing.text,closing.source)
+ if(fresh&&$('mode').value!=='Silencioso'){
+  neuralComment(context,token,{
+   mode:$('mode').value,intensity:Number($('intensity').value),length:$('length').value,
+   journal:readLoreJournal(localStorage),gameId
+  },true)
+ }
+}
+function neuralComment(context,token,settings,final=false){
+ if($('provider').value!=='Modelo local'||!neural.ready||!neural.projectionEligible)return
+ scheduler.background(async signal=>{
+  const phrase=await neural.generate(projectionPrompt(context,settings),settings.length==='Breve'?32:48)
+  if(signal.aborted||epoch!==token)return
+  if(projectionIsProse(phrase)&&!unsupportedNotation(phrase,context).length){
+   const text=phrase.trim().slice(0,420)
+   const source='Modelo local · '+Math.round(neural.metrics().lastMs)+' ms'
+   if(final){closing={outcome:context.outcome,text,source};save()}
+   showSpeech(text,source)
+  }else{
+   $('model-status').textContent='La respuesta neuronal no pasó la revisión automática. Se conservó la proyectada procedural.'
+  }
+ }).catch(error=>{
+  if(epoch===token&&error.name!=='AbortError')$('model-status').textContent=error.message+'. Se mostró la proyectada procedural.'
+ }).finally(()=>{if(epoch===token&&$('viewer').open)showReview()})
+}
+
 function reset(g){
- summaryText='';scheduler.newGame();elapsed={w:0,b:0};tick=Date.now();epoch++
+ summaryText='';closing=null;gameId=newGameId();scheduler.newGame();elapsed={w:0,b:0};tick=Date.now();epoch++
  preemptProjection();cancel();game=g;pending=null;rows=[];selected='';side=$('side').value
  const result=g.getHeaders().Result
  end=['1-0','0-1','1/2-1/2'].includes(result)?'Partida importada · '+result:''
  showSpeech('Otra posición. Otra posibilidad.');save();run()
 }
 $('fresh').onclick=()=>reset(new Chess());$('retry').onclick=run
-for(const [id,msg] of [['resign','Rendición'],['draw','Tablas acordadas']])$(id).onclick=()=>{if(terminal())return;epoch++;preemptProjection();cancel();pending=null;busy=false;end=msg;game.setHeader('Result',id==='draw'?'1/2-1/2':side==='w'?'0-1':'1-0');save();paint()}
+for(const [id,msg] of [['resign','Rendición'],['draw','Tablas acordadas']])$(id).onclick=()=>{if(terminal())return;epoch++;preemptProjection();cancel();pending=null;busy=false;end=msg;game.setHeader('Result',id==='draw'?'1/2-1/2':side==='w'?'0-1':'1-0');save();paint();finishProjection(epoch)}
 $('fen').onclick=()=>$('notation').value=game.fen();$('pgn').onclick=()=>$('notation').value=game.pgn()
 $('load').onclick=()=>{try{const g=new Chess(),s=$('notation').value.trim();if(!s)throw Error();if(s.split(' ')[0].split('/').length===8)g.load(s);else g.loadPgn(s);reset(g)}catch{$('speech').textContent='La notación no es válida.'}}
 ids.forEach(id=>$(id).onchange=()=>{
  if(['mode','provider','intensity','frequency','length'].includes(id))preemptProjection()
  if($('mode').value==='Silencioso')showSpeech('')
+ else if(id==='mode'&&terminal())finishProjection(epoch,false)
  if(id==='profile'&&$('profile').value==='Mittens Killer'){
   $('ms').value=4000
   $('depth').value=32
@@ -234,13 +271,9 @@ $('summarize').onclick=()=>{
  const final=terminal()
  if(!final||!rows.length||!neural.ready||!neural.projectionEligible||neural.generating||$('mode').value==='Silencioso')return
  const token=epoch
- const context=narrativeContext(rows,rows.at(-1),game.fen(),game.history())
- const facts={...context,result:final,analyzedMoves:rows.length}
- const [,user]=projectionPrompt(facts,{mode:$('mode').value,intensity:2,length:'Media'})
- const messages=[
-  {role:'system',content:'Resume esta partida en español usando solo los hechos del JSON. Distingue estimaciones y metáforas de hechos. Si citas jugadas usa las SAN exactas.'},
-  user
- ]
+ const context=finalContext()
+ const messages=projectionPrompt(context,{mode:$('mode').value,intensity:2,length:'Media',
+  journal:readLoreJournal(localStorage),gameId,summary:true})
  $('summarize').disabled=true
  $('narrative-summary').textContent='Generando resumen…'
  scheduler.background(async signal=>{
@@ -272,7 +305,7 @@ $('archive-save').onclick=()=>{
   const pgn=game.pgn(),entries=archiveEntries()
   const match=entries.find(entry=>entry.pgn===pgn)
   if(!match)entries.unshift({id:crypto.randomUUID(),label:new Date().toLocaleString()+' · '+game.history().length+' medias jugadas',
-   pgn,side,end,elapsed,rows,pending})
+   pgn,side,end,elapsed,rows,pending,gameId,closing})
   localStorage.setItem(archiveKey,JSON.stringify(entries))
   refreshArchive();$('archive-status').textContent='Partida guardada.'
  }catch{$('archive-status').textContent='No se pudo guardar la partida.'}
@@ -283,7 +316,7 @@ $('archive-open').onclick=()=>{
  const restored=new Chess()
  try{restored.loadPgn(entry.pgn)}catch{$('archive-status').textContent='PGN archivado inválido.';return}
  epoch++;preemptProjection();cancel()
- summaryText='';game=restored;({side,end,elapsed,rows,pending}=entry);selected='';tick=Date.now()
+ summaryText='';closing=entry.closing||null;gameId=entry.gameId||newGameId();game=restored;({side,end,elapsed,rows,pending}=entry);selected='';tick=Date.now()
  $('side').value=side;save();run()
 }
 refreshArchive()

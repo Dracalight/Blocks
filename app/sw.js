@@ -1,9 +1,9 @@
-const cacheName = 'nexus-mittens-v3-12'
+const cacheName = 'nexus-mittens-v3-13'
 const engineCache = 'nexus-stockfish-19.0.1'
 const runtimeCache = 'nexus-browser-runtime-4.3.2-1'
 const files = [
   './', './index.html', './style.css', './game.js', './chess.js', './engine.js', './analyzer.js',
-  './hardware.js', './neural-runtime.js', './resource-scheduler.js', './narrative.js',
+  './hardware.js', './neural-runtime.js', './resource-scheduler.js', './narrative.js', './character-lore.js',
   './models.js', './model-controls.js', './model-manifest.json', './neural-worker.js',
   './cat.svg', './manifest.json', './icon192.png', './icon512.png',
   ...['js', 'wasm'].map(ext => './engine/stockfish-19-lite-single.' + ext)

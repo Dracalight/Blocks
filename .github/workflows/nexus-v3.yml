@@ -94,7 +94,8 @@ jobs:
         run: |
           python -m http.server 8765 --directory app >/tmp/nexus-server.log 2>&1 &
           trap 'kill "$!" 2>/dev/null || true' EXIT
-          NEXUS_CHROMIUM="$(command -v google-chrome)" /tmp/nexus-playwright/bin/python tests/neural_browser.py
+          NEXUS_LORE_AUDIT=1 NEXUS_NEURAL_EVIDENCE=results/v3-lore-inference.json \
+            NEXUS_CHROMIUM="$(command -v google-chrome)" /tmp/nexus-playwright/bin/python tests/neural_browser.py
       - name: Preserve verified model and outputs on V3
         shell: bash
         env:
@@ -102,9 +103,9 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add MODEL_MANIFEST.json app/model-manifest.json results/v3-neural-chromium.json
+          git add MODEL_MANIFEST.json app/model-manifest.json results/v3-lore-inference.json
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Record model integrity and real offline Chromium inference'
+          git commit -m 'Record real offline Mittens lore inference'
           gh auth setup-git
           git push origin HEAD:game/nexus-mittens-v3-final-completion
       - uses: actions/upload-artifact@v4
@@ -114,7 +115,7 @@ jobs:
           path: |
             /tmp/nexus-server.log
             MODEL_MANIFEST.json
-            results/v3-neural-chromium.json
+            results/v3-lore-inference.json
 
   candidate-inference:
     if: github.event_name == 'push' && contains(github.event.head_commit.message, '[candidate]')

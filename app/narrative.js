@@ -1,9 +1,11 @@
+import { characterLore, loreContext } from './character-lore.js'
+
 // Rows are derived from legal chess.js moves and engine searches. Old rows
 // without a ply still contribute to the immediate context.
 export function narrativeContext(rows, current, fen, history) {
   const facts = row => ({
     ply: row.ply, side: row.color, san: row.move, uci: row.uci,
-    classification: row.category, beforeCp: row.previous, afterCp: row.current,
+    classification: row.category, promotion: row.promotion, beforeCp: row.previous, afterCp: row.current,
     lossCp: row.loss, captured: row.capture, check: row.check,
     pieceOffered: Boolean(row.sacrifice),
     engineAlternativeUci: row.best, engineReplyUci: row.reply,
@@ -18,34 +20,44 @@ export function narrativeContext(rows, current, fen, history) {
     (row.capture || row.sacrifice || row.loss >= 100) &&
     (row.piece === current.piece || row.capture === current.piece))
   return {
-    fen, current: facts(current), recentSan: history.slice(-8),
+    fen, current: current ? facts(current) : null, recentSan: history.slice(-8),
     immediate: rows.slice(-4, -1).map(facts), strategic: strategic.map(facts),
     related: distant ? facts(distant) : null
   }
 }
 
-export function projectionPrompt(context, { mode, intensity, length }) {
+export function projectionPrompt(context, { mode, intensity, length, journal, gameId, summary = false }) {
   const current = context.current
+  const lore = loreContext(context, journal, gameId)
+  const result = { win: 'Mittens ganó; el jugador perdió', loss: 'el jugador derrotó a Mittens', draw: 'la partida terminó en tablas' }[context.outcome]
+  const strategic = context.related ?? context.strategic.at(-1)
   const user = [
     'Personalidad: ' + mode + '. Intensidad: ' + intensity + '. Longitud: ' + length + '.',
-    'Jugada actual: ' + current.san + ' (' + current.uci + '), ' + current.classification + '.',
-    'Estimación desde el lado que jugó: ' + current.beforeCp + ' a ' + current.afterCp +
+    current && 'Jugada analizada: ' + current.san + ' (' + current.uci + '), ' + current.classification + '.',
+    current && 'Estimación desde el lado que jugó: ' + current.beforeCp + ' a ' + current.afterCp +
       ' cp. Pérdida: ' + current.lossCp + ' cp.',
-    current.captured && 'Pieza capturada: ' + current.captured + '.',
-    current.pieceOffered && 'La mejor respuesta del motor puede capturar la pieza ofrecida.',
-    current.check && 'La jugada dio jaque.',
-    current.actualReplySan && 'El rival respondió ' + current.actualReplySan + '.',
-    context.related && 'Recuerdo: en media jugada ' + context.related.ply +
-      ' se jugó ' + context.related.san + ' (' + context.related.classification + ').',
+    current?.captured && 'Pieza capturada: ' + current.captured + '.',
+    current?.pieceOffered && 'La mejor respuesta del motor puede capturar la pieza ofrecida.',
+    current?.check && 'La jugada dio jaque.',
+    current?.actualReplySan && 'El rival respondió ' + current.actualReplySan + '.',
+    current?.promotion && 'Promoción registrada: ' + current.promotion + '.',
+    strategic && 'Memoria del tablero: en media jugada ' + strategic.ply +
+      ' se jugó ' + strategic.san + ' (' + strategic.classification + ').',
+    context.lastMove && 'Última jugada real: ' + context.lastMove.san + ' (' + context.lastMove.uci + ').',
+    result && 'Desenlace confirmado: ' + result + '.',
+    lore.priorOutcome && 'Capítulo previo, desde la perspectiva de Mittens: ' +
+      { win: 'victoria', loss: 'derrota', draw: 'tablas' }[lore.priorOutcome] + '.',
     'Últimas jugadas: ' + context.recentSan.slice(-4).join(' ') + '.',
     'Posición en FEN: ' + context.fen + '.',
     context.result && 'Resultado de la partida: ' + context.result + '.',
-    'Escribe solo una frase original en español sobre esta decisión. Termina con un punto.'
+    summary ? 'Escribe dos frases breves de cierre en español.' :
+      'Responde con una frase breve y original en español. Deja implícita la metáfora.'
   ].filter(Boolean).join('\n')
   return [
-    { role: 'system', content: 'Hablas como Nexus, un personaje ficticio de ajedrez. ' +
-      'Comenta la partida con una metáfora. Usa hechos de la descripción y SAN exactas. ' +
-      'Evita ataques personales, código y la repetición de la descripción.' },
+    { role: 'system', content: characterLore.history + ' Recuerdo ficticio de Mittens: ' + lore.memory.fact +
+      ' Habla en primera persona de tu pasado y trata de tú al jugador solo por lo que hizo en el tablero. ' +
+      'Une un hecho comprobado y tu recuerdo con ironía o un doble sentido. No supongas nada de la vida del jugador. ' +
+      'Respeta el desenlace y las SAN exactas. No copies el recuerdo ni expliques la metáfora.' },
     { role: 'user', content: user }
   ]
 }
@@ -59,7 +71,7 @@ export function projectionIsProse(text) {
 export function unsupportedNotation(text, context) {
   const candidates = [...text.matchAll(/(?:^|[^\p{L}\p{N}])((?:[KQRBN][a-h1-8]{0,2}x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][18]=[QRBN]|O-O(?:-O)?|[a-h][1-8][a-h][1-8][qrbn]?)[+#]?)(?=$|[^\p{L}\p{N}])/gu)]
     .map(match => match[1])
-  const played = [context.current, context.related, ...context.immediate, ...context.strategic]
+  const played = [context.current, context.lastMove, context.related, ...context.immediate, ...context.strategic]
     .filter(Boolean)
     .flatMap(row => [row.san, row.uci, row.actualReplySan, row.actualReplyUci])
     .filter(Boolean)

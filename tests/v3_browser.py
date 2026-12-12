@@ -107,6 +107,21 @@ with sync_playwright() as playwright:
     page.wait_for_function("document.querySelector('#review').textContent.includes('CHECKMATE')")
     assert page.locator('#status').inner_text() == 'Jaque mate'
     print('Clasificación CHECKMATE con evaluación real: PASS')
+    assert 'Me ganaste' in page.locator('#speech').inner_text()
+    assert page.evaluate("JSON.parse(localStorage.getItem('nexus-character-lore-v1')).entries[0].outcome") == 'loss'
+    page.reload()
+    assert 'Me ganaste' in page.locator('#speech').inner_text()
+    assert page.evaluate("JSON.parse(localStorage.getItem('nexus-character-lore-v1')).entries.length") == 1
+    page.locator('#fresh').click()
+    page.locator('#draw').click()
+    assert 'Empatamos' in page.locator('#speech').inner_text()
+    page.locator('#fresh').click()
+    page.locator('#resign').click()
+    assert 'Gané la partida' in page.locator('#speech').inner_text()
+    page.locator('#mode').select_option('Silencioso')
+    assert page.locator('#speech').inner_text() == ''
+    print('Cierres offline de victoria, derrota y tablas, diario persistente y silencio: PASS')
+
     assert not runtime_errors, runtime_errors
     assert not external_requests, external_requests
     print('Recarga, partida offline y ausencia de solicitudes externas por defecto: PASS')
