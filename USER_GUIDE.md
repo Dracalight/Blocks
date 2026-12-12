@@ -8,3 +8,5 @@ Selecciona Blancas o Negras y pulsa Nueva partida. Toca una pieza y una casilla 
 - **Modelos locales** indica disponibilidad, tamaño y licencia. Pulsa Descargar modelo, espera a la verificación y luego pulsa Cargar. Selecciona Modelo local en Generación. El modo Procedural sigue disponible. El navegador puede expulsar los datos si requiere espacio.
 
 En Safari, abre la URL HTTPS en iPhone, toca Compartir y Añadir a pantalla de inicio. En Android utiliza la opción de instalación del menú del navegador. Juega una partida inicial con red para preparar el juego offline. Full necesita haber descargado su binario y el modelo local necesita haberse verificado y cargado al menos una vez. Exporta PGN si necesitas conservar una copia fuera del navegador.
+
+**La historia de Mittens** abre el relato ficticio que inspira su voz. Al terminar una partida aparece un cierre desde su perspectiva, también cuando lo derrotas. El modo Silencioso oculta estos cierres. El diario de desenlaces se conserva en el navegador y se elimina al borrar los datos del sitio.

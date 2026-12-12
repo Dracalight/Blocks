@@ -17,3 +17,8 @@
 | Calidad de las proyectadas de SmolLM2 | [Comparación de calidad](PROJECTION_QUALITY_REPORT.md) | FAIL |
 
 Para reproducir el navegador instala Python Playwright y Chromium. Sirve `app` en localhost:8765. Usa `NEXUS_FULL=1 python tests/v3_browser.py` después de `npm run maximum`. Para activar aislamiento ejecuta `python scripts/serve-isolated.py` y fija `NEXUS_URL=http://127.0.0.1:8766`.
+
+| Verificación del Character Lore Engine | Evidencia | Estado |
+|---|---|---|
+| Selección de recuerdo, perspectivas del resultado, límites y deduplicación del diario | `npm test` | PASS |
+| Victoria, derrota y tablas offline. Restauración, canon y modo silencioso | [Chromium](results/v3-lore-browser.txt) | PASS |

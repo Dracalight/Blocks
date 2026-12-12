@@ -33,7 +33,7 @@ export function projectionPrompt(context, { mode, intensity, length, journal, ga
   const strategic = context.related ?? context.strategic.at(-1)
   const user = [
     'Personalidad: ' + mode + '. Intensidad: ' + intensity + '. Longitud: ' + length + '.',
-    current && 'Jugada analizada: ' + current.san + ' (' + current.uci + '), ' + current.classification + '.',
+    current && 'Jugada analizada: ' + current.san + (current.uci ? ' (' + current.uci + ')' : '') + ', ' + current.classification + '.',
     current && 'Estimación desde el lado que jugó: ' + current.beforeCp + ' a ' + current.afterCp +
       ' cp. Pérdida: ' + current.lossCp + ' cp.',
     current?.captured && 'Pieza capturada: ' + current.captured + '.',
@@ -41,7 +41,7 @@ export function projectionPrompt(context, { mode, intensity, length, journal, ga
     current?.check && 'La jugada dio jaque.',
     current?.actualReplySan && 'El rival respondió ' + current.actualReplySan + '.',
     current?.promotion && 'Promoción registrada: ' + current.promotion + '.',
-    strategic && 'Memoria del tablero: en media jugada ' + strategic.ply +
+    Number.isInteger(strategic?.ply) && 'Memoria del tablero: en media jugada ' + strategic.ply +
       ' se jugó ' + strategic.san + ' (' + strategic.classification + ').',
     context.lastMove && 'Última jugada real: ' + context.lastMove.san + ' (' + context.lastMove.uci + ').',
     result && 'Desenlace confirmado: ' + result + '.',
@@ -77,4 +77,15 @@ export function unsupportedNotation(text, context) {
     .filter(Boolean)
   const allowed = new Set([...played, ...context.recentSan, ...played.map(move => move.replace(/[+#]$/, ''))])
   return [...new Set(candidates.filter(move => !allowed.has(move)))]
+}
+
+export function projectionFitsLore(text, context) {
+  if (!projectionIsProse(text) || unsupportedNotation(text, context).length) return false
+  const phrase = text.toLocaleLowerCase('es')
+  if (/\b(?:tu expareja|tu pareja|tu vida amorosa|te enamoraste|enamorado de ti|nadie te ama|nadie te quiere|alba te (?:rechazó|abandonó|amaba))(?=$|[^\p{L}])/u.test(phrase)) return false
+  const claimsMittensWon = /\b(?:te gané|te derroté|gané la partida)(?=$|[^\p{L}])/u.test(phrase)
+  const claimsPlayerWon = /\b(?:me ganaste|me derrotaste|perdí la partida)\b/u.test(phrase)
+  if (context.outcome && ((claimsMittensWon && context.outcome !== 'win') ||
+    (claimsPlayerWon && context.outcome !== 'loss'))) return false
+  return true
 }

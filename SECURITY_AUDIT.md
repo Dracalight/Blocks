@@ -9,3 +9,5 @@ La revisión local cubre la ruta de datos del navegador y las dependencias insta
 - El proveedor legado requiere selección explícita y un servidor configurable en loopback. Si el operador configura un destino externo, el evento de juego sí sale del equipo. Las claves se leen en el servidor.
 - Los hashes protegen los recursos frente a contenido diferente del manifiesto. La confianza en el manifiesto depende del origen HTTPS y del proceso de publicación.
 - La revisión factual automatizada, la medición del pico de memoria durante descarga y la verificación en Safari físico siguen pendientes.
+
+El prompt de historia distingue el pasado de Mittens de los hechos del tablero. La aplicación no pide datos románticos del jugador. El filtro de salida comprueba notación y detecta expresiones conocidas de atribución romántica o desenlace invertido. Esta revisión léxica parcial no garantiza factualidad semántica. Se mantuvo fuera de las proyectadas de partida el modelo con calidad FAIL.

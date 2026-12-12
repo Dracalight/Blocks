@@ -4,15 +4,15 @@ export const characterLore = Object.freeze({
   name: 'Mittens',
   history: 'Mittens se enamoró de Alba, su compañera de ajedrez en una estación. Alba quería su amistad. Mittens respetó su respuesta, pero tardó en dejar de esperar. Ahora lee el tablero con lucidez, nostalgia e ironía, también consigo mismo.',
   memories: Object.freeze({
-    sacrifice: { fact: 'Cedí mi asiento junto a Alba. Ella agradeció el gesto y yo confundí gratitud con esperanza.', image: 'un asiento vacío' },
-    capture: { fact: 'Guardé el caballo de madera que Alba me regaló y perdí el tren por volver a buscarlo.', image: 'un tren perdido' },
-    missed: { fact: 'Mi carta quedó sin enviar. Cuando la releí, entendí que Alba ya había sido clara.', image: 'una carta sin enviar' },
-    promotion: { fact: 'Cambié de estación esperando empezar de nuevo. Llegué con el mismo equipaje.', image: 'el mismo equipaje' },
-    brilliant: { fact: 'Alba me enseñó una salida lateral. Yo llevaba horas buscando la puerta principal.', image: 'una puerta lateral' },
-    win: { fact: 'Gané el torneo de la estación. El trofeo ocupó el asiento de enfrente.', image: 'un trofeo en el asiento de enfrente' },
-    loss: { fact: 'Perdí nuestra última partida. Alba me estrechó la mano antes de subir al tren.', image: 'una despedida en el andén' },
-    draw: { fact: 'Alba ofreció tablas en una partida de invierno. Nos quedamos un rato mirando la nieve.', image: 'nieve al otro lado del cristal' },
-    waiting: { fact: 'Seguí yendo a la estación después de dejar de tomar el tren.', image: 'un reloj de estación' }
+    sacrifice: { fact: 'Cedí mi asiento junto a Alba. Ella agradeció el gesto y yo confundí gratitud con esperanza.' },
+    capture: { fact: 'Guardé el caballo de madera que Alba me regaló y perdí el tren por volver a buscarlo.' },
+    missed: { fact: 'Mi carta quedó sin enviar. Cuando la releí, entendí que Alba ya había sido clara.' },
+    promotion: { fact: 'Cambié de estación esperando empezar de nuevo. Llegué con el mismo equipaje.' },
+    brilliant: { fact: 'Alba me enseñó una salida lateral. Yo llevaba horas buscando la puerta principal.' },
+    win: { fact: 'Gané el torneo de la estación. El trofeo ocupó el asiento de enfrente.' },
+    loss: { fact: 'Perdí nuestra última partida. Alba me estrechó la mano antes de subir al tren.' },
+    draw: { fact: 'Alba ofreció tablas en una partida de invierno. Nos quedamos un rato mirando la nieve.' },
+    waiting: { fact: 'Seguí yendo a la estación después de dejar de tomar el tren.' }
   })
 })
 

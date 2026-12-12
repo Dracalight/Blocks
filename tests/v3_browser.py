@@ -54,6 +54,8 @@ with sync_playwright() as playwright:
     page.locator('#load').click()
     assert 'Partida importada' in page.locator('#status').inner_text()
     assert page.locator('#history').inner_text() == '1. e4'
+    assert 'Cierre' not in page.locator('#projection-source').inner_text()
+    assert page.evaluate("localStorage.getItem('nexus-character-lore-v1')") is None
     page.locator('#notation').fill('7k/P7/8/8/8/8/8/7K w - - 0 1')
     page.locator('#load').click()
     move('a7', 'a8')
@@ -108,6 +110,8 @@ with sync_playwright() as playwright:
     assert page.locator('#status').inner_text() == 'Jaque mate'
     print('Clasificación CHECKMATE con evaluación real: PASS')
     assert 'Me ganaste' in page.locator('#speech').inner_text()
+    page.get_by_text('La historia de Mittens', exact=True).click()
+    assert 'Alba' in page.locator('#character-story').inner_text()
     assert page.evaluate("JSON.parse(localStorage.getItem('nexus-character-lore-v1')).entries[0].outcome") == 'loss'
     page.reload()
     assert 'Me ganaste' in page.locator('#speech').inner_text()

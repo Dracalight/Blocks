@@ -3,8 +3,8 @@ import {search,cancel} from './engine.js'
 import {analyze,project} from './analyzer.js'
 import {inspectHardware} from './hardware.js'
 import {ResourceScheduler} from './resource-scheduler.js'
-import {narrativeContext, projectionIsProse, projectionPrompt, unsupportedNotation} from './narrative.js'
-import {mittensOutcome, proceduralEnding, readLoreJournal, rememberEnding} from './character-lore.js'
+import {narrativeContext, projectionFitsLore, projectionPrompt} from './narrative.js'
+import {characterLore, mittensOutcome, proceduralEnding, readLoreJournal, rememberEnding} from './character-lore.js'
 import {bindModelControls, neural} from './model-controls.js'
 const scheduler = new ResourceScheduler()
 let hardware
@@ -24,6 +24,7 @@ function showSpeech(text, source = '') {
 const $=id=>document.getElementById(id), ids=['side','mode','profile','ms','depth','hash','theme','provider','threads','intensity','frequency','length','difficulty','appearance']
 let elapsed={w:0,b:0},tick=Date.now()
 let game=new Chess(), rows=[], end='', selected='', busy=false, epoch=0, side='w', pending=null
+$('character-story').textContent=characterLore.history
 const glyph={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'}
 function save(){try{localStorage.setItem('nexus1',JSON.stringify({pgn:game.pgn(),elapsed,end,side,rows,pending,gameId,closing,settings:Object.fromEntries(ids.map(id=>[id,$(id).value]))}))}catch{$('speech').textContent='Almacenamiento local lleno.'}}
 try{const s=JSON.parse(localStorage.nexus1);game.loadPgn(s.pgn);elapsed=s.elapsed||elapsed;({rows,end,side,pending}=s);gameId=s.gameId||gameId;closing=s.closing||null;for(const id of ids)if(s.settings?.[id]!==undefined)$(id).value=s.settings[id]}catch{}
@@ -39,7 +40,7 @@ function paint(){
  if(s[0]===(side==='w'?'a':'h')||s[1]===(side==='w'?'1':'8')){const coord=document.createElement('small');coord.textContent=s;b.append(coord)}
  b.onclick=()=>click(s);b.draggable=piece?.color===side;b.ondragstart=e=>e.dataTransfer.setData('text/plain',s);b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();move(e.dataTransfer.getData('text/plain'),s)}
  return b}))
- $('status').textContent=terminal()||(busy?'Nexus está pensando…':game.isCheck()?'Tu rey está en jaque':'Tu turno')
+ $('status').textContent=terminal()||(busy?'Mittens está pensando…':game.isCheck()?'Tu rey está en jaque':'Tu turno')
  $('cat').classList.toggle('thinking',busy)
  $('history').textContent=game.history().map((m,i)=>(i%2?'':Math.floor(i/2+1)+'. ')+m).join(' ')||'Sin movimientos'
  const captured=game.history({verbose:true}).filter(m=>m.captured).map(m=>glyph[m.captured]).join(' ')
@@ -131,7 +132,7 @@ function comment({row,fen}, token){
      body:JSON.stringify({evento:row,modo:mode,reciente:context.recentSan.slice(-3)}),signal})
     if(!response.ok)return
     const {phrase}=await response.json()
-    if(!signal.aborted&&epoch===token&&typeof phrase==='string'&&phrase.trim()){
+    if(!signal.aborted&&epoch===token&&typeof phrase==='string'&&projectionFitsLore(phrase,context)){
      showSpeech(phrase.slice(0,280),'Proveedor configurado')
     }
    } finally {clearTimeout(timeout)}
@@ -149,9 +150,10 @@ function finalContext(){
   {san:last.san,uci:last.lan,side:last.color}:null}
 }
 function finishProjection(token, fresh=true){
+ if(end?.startsWith('Partida importada'))return
  const context=finalContext()
  if(!context.outcome)return
- if(fresh&&!end.startsWith('Partida importada'))rememberEnding(localStorage,gameId,context.outcome)
+ if(fresh)rememberEnding(localStorage,gameId,context.outcome)
  if(closing?.outcome!==context.outcome||!closing.text){
   closing={outcome:context.outcome,text:proceduralEnding(context.outcome),source:'Procedural · Cierre de Mittens'}
   save()
@@ -169,7 +171,7 @@ function neuralComment(context,token,settings,final=false){
  scheduler.background(async signal=>{
   const phrase=await neural.generate(projectionPrompt(context,settings),settings.length==='Breve'?32:48)
   if(signal.aborted||epoch!==token)return
-  if(projectionIsProse(phrase)&&!unsupportedNotation(phrase,context).length){
+  if(projectionFitsLore(phrase,context)){
    const text=phrase.trim().slice(0,420)
    const source='Modelo local · '+Math.round(neural.metrics().lastMs)+' ms'
    if(final){closing={outcome:context.outcome,text,source};save()}
@@ -186,7 +188,8 @@ function reset(g){
  summaryText='';closing=null;gameId=newGameId();scheduler.newGame();elapsed={w:0,b:0};tick=Date.now();epoch++
  preemptProjection();cancel();game=g;pending=null;rows=[];selected='';side=$('side').value
  const result=g.getHeaders().Result
- end=['1-0','0-1','1/2-1/2'].includes(result)?'Partida importada · '+result:''
+ end=['1-0','0-1','1/2-1/2'].includes(result)?'Partida importada · '+result:
+  g.isGameOver()?'Partida importada · '+(g.isCheckmate()?'Jaque mate':'Tablas'):''
  showSpeech('Otra posición. Otra posibilidad.');save();run()
 }
 $('fresh').onclick=()=>reset(new Chess());$('retry').onclick=run
@@ -278,7 +281,7 @@ $('summarize').onclick=()=>{
  $('narrative-summary').textContent='Generando resumen…'
  scheduler.background(async signal=>{
   const result=await neural.generate(messages,56)
-  if(token===epoch&&!signal.aborted&&$('mode').value!=='Silencioso')summaryText=projectionIsProse(result)&&!unsupportedNotation(result,context).length?result.trim().slice(0,600):'La respuesta neuronal no pasó la revisión automática.'
+  if(token===epoch&&!signal.aborted&&$('mode').value!=='Silencioso')summaryText=projectionFitsLore(result,context)?result.trim().slice(0,600):'La respuesta neuronal no pasó la revisión automática.'
  }).catch(error=>{
   if(token===epoch&&error.name!=='AbortError')summaryText=error.message
  }).finally(()=>{if(token===epoch)showReview()})

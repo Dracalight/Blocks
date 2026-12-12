@@ -11,3 +11,9 @@ El contexto inmediato contiene la jugada, las últimas SAN y las evaluaciones re
 El Worker neuronal importa Transformers.js servido por el mismo origen y usa ONNX Runtime Web. El gestor solo señala que está listo después de una generación de prueba. La preparación guarda pesos verificados en una caché por modelo y revisión. El service worker entrega los archivos del modelo únicamente desde esa caché y después de que exista la marca de instalación completa. Cambiar de partida o hacer otra jugada preempta la generación en curso. El comentario procedural aparece primero y sigue disponible si la generación falla.
 
 El service worker precachea la aplicación, sus iconos y Stockfish Lite. Los binarios Full y asm.js y el runtime se cachean bajo demanda en cachés separadas por versión de binario. Una actualización del shell conserva la caché de un binario compatible. Mientras haya clientes usando la versión anterior, el nuevo service worker espera el ciclo normal de actualización.
+
+## Historia de Mittens
+
+El canon ficticio vive en `app/character-lore.js` y se incluye en el shell offline. Mittens y Alba se conocieron jugando al ajedrez en una estación. El interés romántico fue de Mittens. Alba quería su amistad. El motor selecciona un recuerdo canónico según hechos del tablero, como una oferta de material, una captura, una promoción, una brillante, una oportunidad perdida o el resultado. El recuerdo ficticio va en el mensaje de sistema. El contexto ajedrecístico conserva su propia procedencia e incluye las SAN y los hechos estratégicos disponibles.
+
+El diario local guarda hasta doce desenlaces desde la perspectiva de Mittens. Deduplica por partida y solo registra identificador y resultado. El modelo recibe como máximo el desenlace de una partida previa, sin su identificador ni PGN. Las partidas importadas ya terminadas no cuentan como un capítulo jugado. El cierre visible se guarda con la sesión y con su archivo, y sigue disponible offline.

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { loreContext, mittensOutcome, readLoreJournal, rememberEnding } from '../app/character-lore.js'
-import { narrativeContext, projectionPrompt, unsupportedNotation } from '../app/narrative.js'
+import { narrativeContext, projectionFitsLore, projectionPrompt, unsupportedNotation } from '../app/narrative.js'
 
 test('canon temático y desenlaces desde la perspectiva de Mittens', () => {
   for (const [move, theme] of [
@@ -22,6 +22,9 @@ test('canon temático y desenlaces desde la perspectiva de Mittens', () => {
   assert.match(user.content, /Qh4#/)
   assert.doesNotMatch(user.content, /undefined/)
   assert.deepEqual(unsupportedNotation('Con Qh4# terminó mi espera.', context), [])
+  assert.equal(projectionFitsLore('Me ganaste. El andén tendrá que esperar.', context), true)
+  assert.equal(projectionFitsLore('Te gané y la estación se quedó atrás.', context), false)
+  assert.equal(projectionFitsLore('Tu pareja también te dejó esperando.', context), false)
 })
 
 test('el diario persiste un máximo de 12 resultados, sin PGN ni duplicados', () => {
