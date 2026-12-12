@@ -25,27 +25,33 @@ export function narrativeContext(rows, current, fen, history) {
 }
 
 export function projectionPrompt(context, { mode, intensity, length }) {
-  const compact = row => row && {
-    ply: row.ply, SAN: row.san, clase: row.classification, pérdida_cp: row.lossCp,
-    captura: row.captured, oferta: row.pieceOffered || undefined
-  }
   const current = context.current
-  const partida = {
-    fen: context.fen,
-    actual: {
-      ...compact(current), UCI: current.uci, antes_cp: current.beforeCp, después_cp: current.afterCp,
-      jaque: current.check || undefined, mejor_UCI: current.engineAlternativeUci,
-      respuesta_real_SAN: current.actualReplySan
-    },
-    últimas_SAN: context.recentSan.slice(-6),
-    decisiones: context.strategic.slice(0, 3).map(compact),
-    recuerdo: compact(context.related),
-    resultado: context.result
-  }
+  const user = [
+    'Personalidad: ' + mode + '. Intensidad: ' + intensity + '. Longitud: ' + length + '.',
+    'Jugada actual: ' + current.san + ' (' + current.uci + '), ' + current.classification + '.',
+    'Estimación desde el lado que jugó: ' + current.beforeCp + ' a ' + current.afterCp +
+      ' cp. Pérdida: ' + current.lossCp + ' cp.',
+    current.captured && 'Pieza capturada: ' + current.captured + '.',
+    current.pieceOffered && 'La mejor respuesta del motor puede capturar la pieza ofrecida.',
+    current.check && 'La jugada dio jaque.',
+    current.actualReplySan && 'El rival respondió ' + current.actualReplySan + '.',
+    context.related && 'Recuerdo: en media jugada ' + context.related.ply +
+      ' se jugó ' + context.related.san + ' (' + context.related.classification + ').',
+    'Últimas jugadas: ' + context.recentSan.slice(-4).join(' ') + '.',
+    'Posición en FEN: ' + context.fen + '.',
+    context.result && 'Resultado de la partida: ' + context.result + '.',
+    'Escribe solo una frase original en español sobre esta decisión. Termina con un punto.'
+  ].filter(Boolean).join('\n')
   return [
-    { role: 'system', content: 'Eres Nexus. Escribe una sola observación breve en español sobre esta partida. ' +
-      'Usa solo hechos del JSON. Cita SAN exactas. Una oferta no es una captura. ' +
-      'Las evaluaciones son estimaciones. Distingue metáforas de hechos. Evita ataques personales y markdown.' },
-    { role: 'user', content: JSON.stringify({ personalidad: mode, intensidad: intensity, longitud: length, partida }) }
+    { role: 'system', content: 'Hablas como Nexus, un personaje ficticio de ajedrez. ' +
+      'Comenta la partida con una metáfora. Usa hechos de la descripción y SAN exactas. ' +
+      'Evita ataques personales, código y la repetición de la descripción.' },
+    { role: 'user', content: user }
   ]
+}
+
+export function projectionIsProse(text) {
+  const phrase = text.trim()
+  return /[.!?…»”"]$/.test(phrase) && /\p{L}+(?:\s+[^\s]*\p{L}+){3}/u.test(phrase) &&
+    !/[{}\[\]`]/.test(phrase) && !/^(personalidad|fen|intensidad|longitud|posición en fen|jugada actual)\s*:/i.test(phrase)
 }

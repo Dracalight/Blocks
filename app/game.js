@@ -3,7 +3,7 @@ import {search,cancel} from './engine.js'
 import {analyze,project} from './analyzer.js'
 import {inspectHardware} from './hardware.js'
 import {ResourceScheduler} from './resource-scheduler.js'
-import {narrativeContext, projectionPrompt} from './narrative.js'
+import {narrativeContext, projectionIsProse, projectionPrompt} from './narrative.js'
 import {bindModelControls, neural} from './model-controls.js'
 const scheduler = new ResourceScheduler()
 let hardware
@@ -119,8 +119,12 @@ function comment({row,fen}, token){
  if($('provider').value==='Modelo local'&&neural.ready){
   scheduler.background(async signal=>{
    const phrase=await neural.generate(projectionPrompt(context,{mode,intensity,length}),length==='Breve'?32:48)
-   if(!signal.aborted&&epoch===token&&phrase.trim()){
-    showSpeech(phrase.trim().slice(0,420),'Modelo local · '+Math.round(neural.metrics().lastMs)+' ms')
+   if(!signal.aborted&&epoch===token){
+    if(projectionIsProse(phrase)){
+     showSpeech(phrase.trim().slice(0,420),'Modelo local · '+Math.round(neural.metrics().lastMs)+' ms')
+    }else{
+     $('model-status').textContent='La respuesta neuronal no pasó el filtro de formato. Se conservó la proyectada procedural.'
+    }
    }
   }).catch(error=>{
    if(epoch===token&&error.name!=='AbortError')$('model-status').textContent=error.message+'. Se mostró la proyectada procedural.'
@@ -231,7 +235,7 @@ $('summarize').onclick=()=>{
  $('narrative-summary').textContent='Generando resumen…'
  scheduler.background(async signal=>{
   const result=await neural.generate(messages,56)
-  if(token===epoch&&!signal.aborted&&$('mode').value!=='Silencioso')summaryText=result.trim().slice(0,600)
+  if(token===epoch&&!signal.aborted&&$('mode').value!=='Silencioso')summaryText=projectionIsProse(result)?result.trim().slice(0,600):'La respuesta neuronal no pasó el filtro de formato.'
  }).catch(error=>{
   if(token===epoch&&error.name!=='AbortError')summaryText=error.message
  }).finally(()=>{if(token===epoch)showReview()})

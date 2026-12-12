@@ -1,0 +1,80 @@
+name: Nexus offline projection benchmark
+on:
+  push:
+    branches: [game/nexus-mittens-v3-final-completion]
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    if: contains(github.event.head_commit.message, '[benchmark]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: jq -e '.models | length > 0' MODEL_MANIFEST.json
+      - run: |
+          npm ci --ignore-scripts
+          npm run build
+          python -m venv /tmp/nexus-playwright
+          /tmp/nexus-playwright/bin/pip install playwright==1.61.0
+      - name: Generate offline on a distinct corpus partition
+        shell: bash
+        env:
+          NEXUS_PROJECTION_LIMIT: '150'
+          NEXUS_SHARD_COUNT: '15'
+          NEXUS_SHARD_INDEX: ${{ matrix.shard }}
+          NEXUS_NEURAL_EVIDENCE: neural-${{ matrix.shard }}.json
+        run: |
+          python -m http.server 8765 --directory app >/tmp/nexus-server.log 2>&1 &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          NEXUS_CHROMIUM="$(command -v google-chrome)" /tmp/nexus-playwright/bin/python tests/neural_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: neural-shard-${{ matrix.shard }}
+          path: neural-${{ matrix.shard }}.json
+
+  aggregate:
+    if: always() && contains(github.event.head_commit.message, '[benchmark]')
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: neural-shard-*
+          merge-multiple: true
+          path: neural-output
+      - run: python scripts/aggregate-neural.py neural-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexus-neural-benchmark
+          path: results/v3-neural-benchmark.json
+      - name: Preserve complete benchmark evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results/v3-neural-benchmark.json
+          git commit -m 'Record 150 real offline projection generations'
+          gh auth setup-git
+          git push origin HEAD:game/nexus-mittens-v3-final-completion

@@ -1,4 +1,11 @@
 import { spawnSync } from 'node:child_process'
+import { readFile } from 'node:fs/promises'
+
+const existing = JSON.parse(await readFile('MODEL_MANIFEST.json', 'utf8'))
+if (existing.models.length) {
+  console.log('Se conserva la revisión fijada en MODEL_MANIFEST.json')
+  process.exit(0)
+}
 
 const candidates = [
   'onnx-community/Qwen2.5-0.5B-Instruct',

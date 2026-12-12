@@ -2,22 +2,25 @@
 // never promises about available memory or physical GPU utilization.
 const timeout = (promise, ms) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(Error('probe timeout')), ms))])
 
-export async function inspectHardware() {
-  const result = {
-    webgpu: { available: !!navigator.gpu, adapter: false, device: false, backend: 'unavailable', features: [], limits: {} },
-    wasm: { available: typeof WebAssembly === 'object', simd: false },
-    sharedArrayBuffer: typeof SharedArrayBuffer === 'function', isolated: !!globalThis.crossOriginIsolated,
-    logicalCores: navigator.hardwareConcurrency || null, storage: null, tier: 0, profile: 'Universal',
-    notes: []
-  }
+export function supportsSIMD() {
   try {
     // WebAssembly function returning i8x16.splat(0).
     const simdProbe = new Uint8Array([
       0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123,
       3, 2, 1, 0, 10, 8, 1, 6, 0, 65, 0, 253, 15, 11
     ])
-    result.wasm.simd = WebAssembly.validate(simdProbe)
-  } catch {}
+    return WebAssembly.validate(simdProbe)
+  } catch { return false }
+}
+
+export async function inspectHardware() {
+  const result = {
+    webgpu: { available: !!navigator.gpu, adapter: false, device: false, backend: 'unavailable', features: [], limits: {} },
+    wasm: { available: typeof WebAssembly === 'object', simd: supportsSIMD() },
+    sharedArrayBuffer: typeof SharedArrayBuffer === 'function', isolated: !!globalThis.crossOriginIsolated,
+    logicalCores: navigator.hardwareConcurrency || null, storage: null, tier: 0, profile: 'Universal',
+    notes: []
+  }
   try {
     if (navigator.storage?.estimate) {
       const { quota, usage } = await navigator.storage.estimate()

@@ -27,6 +27,15 @@ jobs:
       - run: npm audit
       - run: npm run build
       - run: npm run maximum
+      - name: Verify full engine, chess and offline PWA in Chrome
+        shell: bash
+        run: |
+          python -m venv /tmp/nexus-chess-playwright
+          /tmp/nexus-chess-playwright/bin/pip install playwright==1.61.0
+          python scripts/serve-isolated.py &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          NEXUS_URL=http://127.0.0.1:8766 NEXUS_FULL=1 NEXUS_CHROMIUM="$(command -v google-chrome)" \
+            /tmp/nexus-chess-playwright/bin/python tests/v3_browser.py
       - name: Probe upstream model metadata
         shell: bash
         continue-on-error: true
@@ -59,7 +68,7 @@ jobs:
         uses: actions/deploy-pages@v4
 
   local-inference:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[benchmark]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

@@ -12,7 +12,7 @@ Estado global **INCOMPLETE**. La verificación registra el alcance de cada resul
 | Juego offline tras preparar recursos en Chromium | PASS |
 | PWA instalada y estable en Safari físico | PENDING_OWNER_VALIDATION |
 | Pruebas reproducibles y documentación de instalación | PASS |
-| Auditoría de seguridad independiente | NOT_RUN |
+| Auditoría de seguridad | INCOMPLETE |
 | URL HTTPS de producción | BLOCKED |
 | Validación física del iPhone del OWNER | PENDING_OWNER_VALIDATION |
 

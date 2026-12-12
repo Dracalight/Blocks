@@ -1,0 +1,5 @@
+Chromium Linux. Se forzó el resultado negativo del detector SIMD para seleccionar la ruta Universal.
+El navegador pidió stockfish-19-asm.js y el motor ejecutó una búsqueda UCI real.
+Posición startpos, movetime 300, profundidad máxima 12, Hash 16.
+Salida observada: bestmove e2e4, MultiPV 2.
+La compatibilidad de un dispositivo físico sin SIMD queda NOT_VERIFIED.

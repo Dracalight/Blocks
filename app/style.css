@@ -10,3 +10,5 @@ main{padding-bottom:max(24px,env(safe-area-inset-bottom))}
 [data-appearance=Clara] :is(label,small,#history,#review,.op p){color:#523b4a}
 [data-appearance=Clara] :is(select,input,textarea,button){color:#372d38;background:#eadddf}
 [data-appearance=Clara] dialog{color:#2f2430;background:#f5ebed}
+
+#speech,#narrative-summary{overflow-wrap:anywhere}

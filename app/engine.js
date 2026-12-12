@@ -1,3 +1,6 @@
+import { supportsSIMD } from './hardware.js'
+
+const simd = supportsSIMD()
 let instance
 let active
 
@@ -6,7 +9,7 @@ export function cancel() {
 }
 
 function variant(options) {
-  if (!options.full) return 'stockfish-19-lite-single'
+  if (!options.full) return simd ? 'stockfish-19-lite-single' : 'stockfish-19-asm'
   return crossOriginIsolated && typeof SharedArrayBuffer === 'function' && options.threads > 1
     ? 'stockfish-19' : 'stockfish-19-single'
 }

@@ -1,6 +1,6 @@
 # Auditoría de seguridad V3
 
-La revisión local cubre la ruta de datos del navegador y las dependencias instaladas. `npm audit` devolvió cero vulnerabilidades conocidas en el lockfile durante la verificación. Una auditoría independiente completa sigue **NOT_RUN**.
+La revisión local cubre la ruta de datos del navegador y las dependencias instaladas. `npm audit` devolvió cero vulnerabilidades conocidas en el lockfile durante la verificación. La revisión independiente de este ciclo reprodujo fallos en detección SIMD, navegación offline y preservación de PGN, y revisó cachés, concurrencia neuronal y alcance de la credencial CI. Se corrigieron los hallazgos del ciclo. La auditoría integral del producto sigue **INCOMPLETE**.
 
 - El modo predeterminado se ejecuta localmente. La prueba Chromium observó cero solicitudes fuera del origen durante una partida, archivo y recarga offline.
 - El usuario activa la descarga. La descarga no incluye datos de partida, usa el repositorio y la revisión del manifiesto, y comprueba el tamaño y el SHA-256 antes de marcar el modelo como listo. Los ficheros se descargan uno por vez y se usa un bloqueo por revisión.

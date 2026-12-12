@@ -50,22 +50,26 @@ with sync_playwright() as playwright, TemporaryDirectory(prefix="nexus-browser-"
     print('Offline:', offline_status, flush=True)
     corpus = [json.loads(line) for line in Path('results/v3-projections.jsonl').read_text().splitlines()]
     limit = int(os.getenv('NEXUS_PROJECTION_LIMIT', '6'))
-    sample = [corpus[i * len(corpus) // limit] for i in range(limit)]
+    shard_count = int(os.getenv('NEXUS_SHARD_COUNT', '1'))
+    shard = int(os.getenv('NEXUS_SHARD_INDEX', '0'))
+    if not 1 <= limit <= len(corpus) or not 0 <= shard < shard_count <= limit:
+        raise ValueError('Límite o partición de corpus inválidos')
+    sample = [corpus[i * len(corpus) // limit] for i in range(shard, limit, shard_count)]
     output = []
     evidence = {'browser': browser.version if browser else page.evaluate('navigator.userAgent'),
                 'online': observed, 'offline': offline_status, 'model': online_model, 'sample': output}
-    path = Path('results/v3-neural-chromium.json')
+    path = Path(os.getenv('NEXUS_NEURAL_EVIDENCE', 'results/v3-neural-chromium.json'))
     def persist():
         path.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + '\n')
     persist()
     for row in sample:
         result = page.evaluate('''async (context) => {
           const {neural} = await import('./model-controls.js')
-          const {projectionPrompt} = await import('./narrative.js')
+          const {projectionIsProse,projectionPrompt} = await import('./narrative.js')
           const prompt = projectionPrompt(context, {mode: 'Filósofo', intensity: 2, length: 'Breve'})
           const neuralText = await neural.generate(prompt, 32)
           if (!neuralText.trim()) throw Error('La generación devolvió texto vacío')
-          return {neuralText, ...neural.metrics()}
+          return {neuralText, formatAccepted: projectionIsProse(neuralText), ...neural.metrics()}
         }''', row['context'])
         output.append({**row, **result, 'neuralStatus': 'PASS', 'network': 'offline'})
         persist()

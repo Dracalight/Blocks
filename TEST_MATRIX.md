@@ -6,7 +6,9 @@
 | Serialización PGN y análisis básico | `npm test` | PASS |
 | Memoria distante y cancelación del coordinador | `npm test` | PASS |
 | Partida, promoción con toque, archivo, recuperación de sesión, cancelación UCI, MultiPV, Full y juego offline | [Chromium sin aislamiento](results/v3-browser-single.txt) | PASS |
+| Importación de PGN terminado, enlace offline parametrizado y clasificación de mate con UCI | [Chromium](results/v3-browser-single.txt) | PASS |
 | Full con dos hilos | [Chromium con aislamiento](results/v3-browser-isolated.txt) | PASS |
+| asm.js resuelve una posición real con MultiPV al forzar la ruta sin SIMD en Chromium | [Evidencia Tier 0](results/v3-tier0.txt) | PASS |
 | Corpus de 200 acontecimientos | [JSONL con evaluaciones de Stockfish](results/v3-projections.jsonl) | PASS |
 | Instalar desde Safari y jugar offline | [Protocolo iOS](IOS_VALIDATION.md) | PENDING_OWNER_VALIDATION |
 | Robustez física iPad y Android | [Compatibilidad](HARDWARE_COMPATIBILITY.md) | NOT_RUN |

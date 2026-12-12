@@ -3,3 +3,4 @@ app/engine/stockfish-19-single.*
 __pycache__/
 app/engine/stockfish-19.*
 app/vendor/
+app/engine/stockfish-19-asm.js

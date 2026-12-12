@@ -1,4 +1,6 @@
 Archivo, restauración, controles táctiles y promoción: PASS
 Cancelación, recuperación y MultiPV: {'first': 'd2d4', 'second': 'e7e5', 'lines': 2}
 Full: {'isolated': False, 'best': 'e2e4', 'lines': 2}
+Full desde caché offline: e2e4
+Clasificación CHECKMATE con evaluación real: PASS
 Recarga, partida offline y ausencia de solicitudes externas por defecto: PASS

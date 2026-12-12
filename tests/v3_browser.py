@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 
 url = os.getenv('NEXUS_URL', 'http://localhost:8765')
 with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
+    browser = playwright.chromium.launch(executable_path=os.getenv('NEXUS_CHROMIUM', '/usr/bin/chromium'), args=['--no-sandbox'])
     context = browser.new_context(viewport={'width': 428, 'height': 926}, has_touch=True)
     page = context.new_page()
     runtime_errors = []
@@ -74,10 +74,24 @@ with sync_playwright() as playwright:
     context.set_offline(True)
     page.goto(url + '/?src=offline')
     assert 'a8=Q' in page.locator('#history').inner_text()
+    if os.getenv('NEXUS_FULL') == '1':
+        offline_full = page.evaluate('''async () => {
+          const {search}=await import('./engine.js')
+          return (await search('startpos',{full:true,threads:2,ms:350,depth:12,hash:24})).best
+        }''')
+        assert offline_full
+        print('Full desde caché offline:', offline_full)
     page.locator('#fresh').click()
     move('d2', 'd4')
     page.wait_for_function("document.querySelector('#status').textContent==='Tu turno'")
     assert 'd4' in page.locator('#history').inner_text()
+    page.get_by_text('Importar y exportar', exact=True).click()
+    page.locator('#notation').fill('7k/5Q2/6K1/8/8/8/8/8 w - - 0 1')
+    page.locator('#load').click()
+    move('f7', 'f8')
+    page.wait_for_function("document.querySelector('#review').textContent.includes('CHECKMATE')")
+    assert page.locator('#status').inner_text() == 'Jaque mate'
+    print('Clasificación CHECKMATE con evaluación real: PASS')
     assert not runtime_errors, runtime_errors
     assert not external_requests, external_requests
     print('Recarga, partida offline y ausencia de solicitudes externas por defecto: PASS')

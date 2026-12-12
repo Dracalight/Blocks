@@ -1,4 +1,4 @@
-const cacheName = 'nexus-mittens-v3-06'
+const cacheName = 'nexus-mittens-v3-08'
 const engineCache = 'nexus-stockfish-19.0.1'
 const runtimeCache = 'nexus-browser-runtime-4.3.2-1'
 const files = [
@@ -53,7 +53,7 @@ self.addEventListener('fetch', event => {
     return
   }
   event.respondWith((async () => {
-    const engineAsset = /^engine\/stockfish-19(?:-single)?\./.test(path)
+    const engineAsset = /^engine\/stockfish-19(?:-single|-asm)?\./.test(path)
     const runtimeAsset = path.startsWith('vendor/')
     const cache = await caches.open(engineAsset ? engineCache : runtimeAsset ? runtimeCache : cacheName)
     const shellNavigation = request.mode === 'navigate' && (path === '' || path === 'index.html')

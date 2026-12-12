@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { narrativeContext, projectionPrompt } from '../app/narrative.js'
+import { narrativeContext, projectionIsProse, projectionPrompt } from '../app/narrative.js'
 import { ResourceScheduler } from '../app/resource-scheduler.js'
 import { readFile } from 'node:fs/promises'
 
@@ -14,7 +14,10 @@ test('memoria enlaza hechos distantes y conserva las jugadas exactas', () => {
   assert.equal(context.current.uci, 'e4e5')
   assert.equal(context.immediate.length, 3)
   const [, user] = projectionPrompt(context, { mode: 'Filósofo', intensity: 2, length: 'Breve' })
-  assert.equal(JSON.parse(user.content).partida.recuerdo.SAN, 'Qxd5')
+  assert.match(user.content, /en media jugada 9 se jugó Qxd5/)
+  assert.equal(projectionIsProse('La dama volvió tarde al centro.'), true)
+  assert.equal(projectionIsProse('{"personalidad":"Filósofo"}'), false)
+  assert.equal(projectionIsProse('Jugada actual: la dama volvió al centro.'), false)
 })
 
 test('el coordinador cancela el trabajo anterior y descarta sesiones obsoletas', async () => {
