@@ -1,18 +1,21 @@
 import json
 import os
+from tempfile import TemporaryDirectory
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 url = os.getenv('NEXUS_URL', 'http://localhost:8765')
 executable = os.getenv('NEXUS_CHROMIUM', '/usr/bin/chromium')
-with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(executable_path=executable, args=['--no-sandbox'])
-    context = browser.new_context(viewport={'width': 428, 'height': 926})
+with sync_playwright() as playwright, TemporaryDirectory(prefix="nexus-browser-") as profile:
+    context = playwright.chromium.launch_persistent_context(
+        profile, executable_path=executable, args=['--no-sandbox'], viewport={'width': 428, 'height': 926})
+    browser = context.browser
     page = context.new_page()
     page.on('pageerror', lambda error: print('PAGE_ERROR', error, flush=True))
     page.on('requestfailed', lambda request: print('FETCH_ERROR', request.url, request.failure, flush=True))
     page.goto(url)
     page.wait_for_function('navigator.serviceWorker.controller !== null')
+    print('Storage estimate:', page.evaluate('navigator.storage.estimate()'), flush=True)
     page.get_by_text('Modelos locales', exact=True).click()
     page.locator('#model-download').click()
     page.wait_for_function("""
@@ -57,7 +60,7 @@ with sync_playwright() as playwright:
         }''', row['context'])
         output.append({**row, **result, 'neuralStatus': 'PASS', 'network': 'offline'})
     Path('results/v3-neural-chromium.json').write_text(
-        json.dumps({'browser': browser.version, 'online': observed, 'offline': offline_status,
+        json.dumps({'browser': browser.version if browser else page.evaluate('navigator.userAgent'), 'online': observed, 'offline': offline_status,
                     'model': online_model, 'sample': output}, ensure_ascii=False, indent=2) + '\n'
     )
     page.locator('#model-delete').click()

@@ -11,3 +11,7 @@ for (const file of await readdir('node_modules/onnxruntime-web/dist')) {
 }
 await copyFile('node_modules/@huggingface/transformers/LICENSE', new URL('transformers-LICENSE', target))
 await copyFile('app/licenses/onnxruntime', new URL('onnxruntime-LICENSE', target))
+
+for (const file of ['sha2.js', '_md.js', '_u64.js', 'utils.js', 'LICENSE']) {
+  await copyFile('node_modules/@noble/hashes/' + file, new URL(file === 'LICENSE' ? 'noble-hashes-LICENSE' : file, target))
+}

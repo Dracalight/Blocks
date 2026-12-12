@@ -1,4 +1,4 @@
-const cacheName = 'nexus-mittens-v3-01'
+const cacheName = 'nexus-mittens-v3-02'
 const files = [
   './', './index.html', './style.css', './game.js', './chess.js', './engine.js', './analyzer.js',
   './hardware.js', './neural-runtime.js', './resource-scheduler.js', './narrative.js',
@@ -25,11 +25,28 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       const id = path.split('/')[1]
       if (!/^[a-z0-9-]+-[a-f0-9]{40}$/.test(id)) return new Response(null, { status: 404 })
-      const name = 'nexus-model-v1-' + id
+      const name = 'nexus-model-v2-' + id
       if (!await caches.has(name)) return new Response(null, { status: 404 })
       const cache = await caches.open(name)
       const complete = await cache.match(new URL('local-models/' + id + '/complete', self.registration.scope))
-      return complete && await cache.match(request) || new Response(null, { status: 404 })
+      const metadata = complete && await cache.match(request)
+      if (!metadata || new URL(request.url).search) return new Response(null, { status: 404 })
+      const { bytes, parts } = await metadata.json()
+      let part = 0
+      return new Response(new ReadableStream({
+        async pull(controller) {
+          if (part === parts) {
+            controller.close()
+            return
+          }
+          const block = await cache.match(request.url + '?part=' + part++)
+          if (!block) {
+            controller.error(Error('Recurso del modelo incompleto'))
+            return
+          }
+          controller.enqueue(new Uint8Array(await block.arrayBuffer()))
+        }
+      }), { headers: { 'Content-Length': String(bytes), 'Content-Type': 'application/octet-stream' } })
     })())
     return
   }

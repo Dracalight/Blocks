@@ -1,4 +1,4 @@
-const prefix = 'nexus-model-v1-'
+const prefix = 'nexus-model-v2-'
 
 export function modelCacheName(model) {
   return prefix + model.id + '-' + model.revision
@@ -50,6 +50,7 @@ async function install(model, signal, progress) {
   if (estimate?.quota && estimate.quota - (estimate.usage || 0) < total) {
     throw Error('Espacio de almacenamiento insuficiente')
   }
+  const { sha256 } = await import('./vendor/sha2.js')
   const base = modelURL(model)
   const cache = await caches.open(modelCacheName(model))
   let loaded = 0
@@ -59,26 +60,44 @@ async function install(model, signal, progress) {
       const response = await fetch(file.url, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
       if (!response.ok) throw Error('Descarga fallida: ' + file.path)
       const reader = response.body.getReader()
-      const bytes = new Uint8Array(file.bytes)
-      let offset = 0
+      const digest = sha256.create()
+      const buffer = new Uint8Array(4 * 1024 * 1024)
+      let offset = 0, filled = 0, part = 0
+
+      async function persistPart() {
+        try {
+          await cache.put(new URL(file.path + '?part=' + part, base), new Response(buffer.slice(0, filled)))
+        } catch (error) {
+          throw Error('No se pudo guardar ' + file.path + ' (bloque ' + part + '): ' + error.message)
+        }
+        filled = 0
+        part++
+      }
       try {
         while (true) {
           const { value, done } = await reader.read()
           if (done) break
-          if (offset + value.length > bytes.length) throw Error('Tamaño inesperado: ' + file.path)
-          bytes.set(value, offset)
+          if (offset + value.length > file.bytes) throw Error('Tamaño inesperado: ' + file.path)
+          digest.update(value)
           offset += value.length
+          for (let index = 0; index < value.length;) {
+            const count = Math.min(buffer.length - filled, value.length - index)
+            buffer.set(value.subarray(index, index + count), filled)
+            filled += count
+            index += count
+            if (filled === buffer.length) await persistPart()
+          }
           progress(loaded + offset, total)
         }
       } finally {
         await reader.cancel().catch(() => {})
       }
       if (offset !== file.bytes) throw Error('Descarga incompleta: ' + file.path)
-      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
-      const hex = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('')
+      const hex = Array.from(digest.digest(), byte => byte.toString(16).padStart(2, '0')).join('')
       if (hex !== file.sha256) throw Error('SHA-256 incorrecto: ' + file.path)
       signal.throwIfAborted()
-      await cache.put(new URL(file.path, base), new Response(bytes))
+      if (filled) await persistPart()
+      await cache.put(new URL(file.path, base), Response.json({ bytes: offset, parts: part }))
       loaded += offset
     }
     signal.throwIfAborted()
