@@ -22,3 +22,5 @@ Para reproducir el navegador instala Python Playwright y Chromium. Sirve `app` e
 |---|---|---|
 | Selección de recuerdo, perspectivas del resultado, límites y deduplicación del diario | `npm test` | PASS |
 | Victoria, derrota y tablas offline. Restauración, canon y modo silencioso | [Chromium](results/v3-lore-browser.txt) | PASS |
+| Seis inferencias reales con historia y contexto de partida | [Chromium sin red](results/v3-lore-inference.json) | PASS |
+| Originalidad, coherencia emocional y precisión del texto neuronal | [Auditoría de calidad](PROJECTION_QUALITY_REPORT.md#character-lore-engine) | FAIL |

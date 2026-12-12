@@ -11,6 +11,9 @@ Estado global **INCOMPLETE**. La verificación registra el alcance de cada resul
 | Inferencia real en un perfil móvil compatible | NOT_VERIFIED |
 | Comparación procedural y neural sobre 150 acontecimientos | PASS |
 | Calidad de las proyectadas neuronales con SmolLM2 | FAIL |
+| Canon, diario y cierres del Character Lore Engine en Chromium | PASS |
+| Inferencia real offline con contexto de Character Lore en Chromium | PASS |
+| Calidad narrativa neuronal con Character Lore | FAIL |
 | Juego offline tras preparar recursos en Chromium | PASS |
 | PWA instalada y estable en Safari físico | PENDING_OWNER_VALIDATION |
 | Pruebas reproducibles y documentación de instalación | PASS |

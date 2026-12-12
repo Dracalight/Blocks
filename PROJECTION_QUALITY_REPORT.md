@@ -29,3 +29,26 @@ La prueba confirma inferencia reproducible y devuelve **FAIL** para la calidad d
 La auditoría independiente revisó las 23 salidas admitidas y 15 descartadas. Entre las admitidas, identificó seis descripciones repetidas de una captura hipotética correcta y un jaque descrito correctamente. Detectó que el evento 109 ubica cxd5 en la primera jugada aunque ocurrió en la séptima media jugada. El evento 110 mezcla Nd6 con un recuerdo anterior. Ninguna de las diez salidas admitidas que tenían un recuerdo distante lo relacionó correctamente. SmolLM2 queda identificado como modelo de diagnóstico y el modo Procedural permanece activo durante la partida.
 
 La revisión posterior incorporó recuerdos comprobados al modo procedural. La comparación de 150 eventos conserva el baseline original para mantener constantes las entradas y las versiones evaluadas. La nueva rama procedural de recuerdo tiene cobertura unitaria y su calidad comparativa sigue **NOT_RUN**.
+
+## Character Lore Engine
+
+Se auditó una corrida de SmolLM2-360M q4 en Chromium Linux después de recargar sin red. Las seis inferencias devolvieron texto real. La corrida usó el prompt de historia de Mittens y hechos obtenidos con chess.js y Stockfish. Los tres desenlaces usaron un mate legal desde ambas perspectivas y un ahogado validado. La promoción tiene cobertura de selección temática en Node y quedó fuera de esta muestra neuronal.
+
+| Caso | Observación sobre la respuesta |
+|---|---|
+| Captura Nxe5 | Repite una frase genérica sobre el tablero. Omite la captura y el recuerdo. |
+| Oportunidad perdida Be3 | Repite un fragmento genérico. Omite la decisión y su coste. |
+| Brillante Rxb7+ con oferta de material | Copia instrucciones. Omite el jaque, la oferta y el pasado de Mittens. |
+| El jugador derrota a Mittens | Copia instrucciones. Omite la derrota y el recuerdo de Alba. |
+| Mittens gana | Supera el filtro superficial y repite una formulación confusa sobre el jugador. Omite el hecho decisivo y la voz del personaje. |
+| Tablas por ahogado | Copia instrucciones y omite el desenlace. |
+
+**Inferencia real offline PASS en Chromium. Calidad narrativa FAIL para este modelo.** Una de seis respuestas pasó el filtro automático. Ninguna de las seis unió un hecho de la partida con un recuerdo de Mittens mediante un giro original. El detector de notación no marcó citas ajedrecísticas inventadas en la muestra. Las respuestas omitieron los acontecimientos evaluados. Las inferencias tardaron entre 39,9 y 49,1 s.
+
+SmolLM2 permanece en diagnóstico. Los cierres procedurales de victoria, derrota y tablas pasaron las pruebas offline de la aplicación. La aceptación neuronal y móvil continúa pendiente.
+
+[Respuestas y contextos](results/v3-lore-inference.json) · [Prueba de inferencia](https://github.com/Dracalight/Blocks/actions/runs/48949327509) · [Prueba de cierres](results/v3-lore-browser.txt)
+
+```sh
+node scripts/audit-projections.js results/v3-lore-inference.json
+```
