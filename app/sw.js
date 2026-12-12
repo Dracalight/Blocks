@@ -1,4 +1,4 @@
-const cacheName = 'nexus-mittens-v3-16'
+const cacheName = 'nexus-mittens-v3-17'
 const engineCache = 'nexus-stockfish-19.0.1'
 const runtimeCache = 'nexus-browser-runtime-4.3.2-1'
 const files = [

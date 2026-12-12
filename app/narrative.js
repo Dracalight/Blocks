@@ -106,7 +106,7 @@ export function conciseProjection(text, messages) {
   const tokens = words(phrase)
   if (tokens.length < 5 || tokens.length > 32 || (phrase.match(/[.!?…]+["»”]?(?=\s|$)/g) ?? []).length > 2 ||
       /[.!?…]["»”]?(?=\p{L})/u.test(phrase) ||
-      /<[^>]+>|^(tablero(?: ahora)?|tono|pasado de mittens|mi recuerdo(?: \\(mittens\\))?|respuesta)\s*:/i.test(phrase)) return ''
+      /<[^>]+>|^(tablero(?: ahora)?|tono|pasado de mittens|mi recuerdo(?: \(mittens\))?|respuesta)\s*:/i.test(phrase)) return ''
   const triples = new Set()
   const input = messages.map(message => ' ' + words(message.content).join(' ') + ' ')
   for (let i = 0; i + 2 < tokens.length; i++) {
@@ -125,7 +125,7 @@ export function projectionIsProse(text) {
 }
 
 export function unsupportedNotation(text, context, { compact = false } = {}) {
-  const candidates = [...text.matchAll(/(?:^|[^\p{L}\p{N}])((?:[KQRBN][a-h1-8]{0,2}x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][18]=[QRBN]|O-O(?:-O)?|[a-h][1-8][a-h][1-8][qrbn]?|[KQRBN]x(?:[a-h]|[1-8])|[a-h][1-8])[+#]?)(?=$|[^\p{L}\p{N}])/gu)]
+  const candidates = [...text.matchAll(/(?:^|[^\p{L}\p{N}])((?:[KQRBNDTCA][a-h1-8]{0,2}x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][18]=[QRBNDTCA]|O-O(?:-O)?|[a-h][1-8][a-h][1-8][qrbn]?|[KQRBNDTCA]x(?:[a-h]|[1-8])|[a-h][1-8])[+#]?)(?=$|[^\p{L}\p{N}])/gu)]
     .map(match => match[1])
   const played = compact
     ? [context.outcome ? context.lastMove?.san : context.current?.san,
@@ -136,7 +136,10 @@ export function unsupportedNotation(text, context, { compact = false } = {}) {
       .filter(Boolean)
   const allowed = new Set([...played, ...(compact ? [] : (context.recentSan ?? [])),
     ...played.map(move => move.replace(/[+#]$/, ''))])
-  return [...new Set(candidates.filter(move => !allowed.has(move)))]
+  const es = { D: 'Q', T: 'R', C: 'N', A: 'B', R: 'K' }
+  const translated = move => move.replace(/^[DTCAR]/, letter => es[letter])
+    .replace(/=([DTCA])/, (_, letter) => '=' + es[letter])
+  return [...new Set(candidates.filter(move => !allowed.has(move) && !allowed.has(translated(move))))]
 }
 
 export function projectionFitsLore(text, context, policy) {

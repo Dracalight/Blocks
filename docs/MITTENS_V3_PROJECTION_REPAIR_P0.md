@@ -33,4 +33,4 @@ Los tamaños son de descarga reportada para esas variantes, no RAM de ejecución
 
 Corrida anterior (antes de esta reparación): [GitHub Actions 48951323727](https://github.com/Dracalight/Blocks/actions/runs/48951323727). Qwen2.5 0,5B WASM generó seis casos antiguos en 33,26–34,48 s; superó el filtro automático en uno, pero el texto no reflejó las tablas. SmolLM2-360M: 13,21–28,10 s, cero de seis. Qwen3-0,6B q4f16 no pudo arrancar en un adaptador sin shader-f16. Esas pruebas no son evidencia de Safari en iPhone ni se mezclan con el corpus nuevo.
 
-Comparación offline reproducida: [ronda 1 y límites](../results/mittens-v3-p0/ronda-1.md). No autoriza aceptación final ni publicación en Pages.
+Comparación offline reproducida: [ronda 1](../results/mittens-v3-p0/ronda-1.md) y [ronda 2 con memoria](../results/mittens-v3-p0/ronda-2.md). No autoriza aceptación final ni publicación en Pages.

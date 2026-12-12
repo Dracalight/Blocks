@@ -1,0 +1,1164 @@
+{
+  "browser": "158.0.8127.0",
+  "online": "Inferencia local disponible · wasm · 10081 ms · Diagnóstico",
+  "offline": "Inferencia local disponible · wasm · 10601 ms · Diagnóstico",
+  "model": "onnx-community-qwen2-5-0-5b-instruct",
+  "sample": [
+    {
+      "count": 1025,
+      "category": "memoria_jugada",
+      "context": {
+        "fen": "1Q2kb1r/p2n1ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 b k - 1 16",
+        "playerSide": "w",
+        "current": {
+          "ply": 31,
+          "side": "w",
+          "piece": "q",
+          "san": "Qb8+",
+          "uci": "b3b8",
+          "classification": "BRILLIANT",
+          "check": true,
+          "pieceOffered": true,
+          "actualReplySan": "Nxb8",
+          "actualReplyUci": "d7b8"
+        },
+        "recentSan": [
+          "Rd8",
+          "Rxd7",
+          "Rxd7",
+          "Rd1",
+          "Qe6",
+          "Bxd7+",
+          "Nxd7",
+          "Qb8+"
+        ],
+        "immediate": [
+          {
+            "ply": 25,
+            "side": "w",
+            "piece": "r",
+            "san": "Rxd7",
+            "uci": "d1d7",
+            "captured": "n",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Rxd7",
+            "actualReplyUci": "d8d7"
+          },
+          {
+            "ply": 27,
+            "side": "w",
+            "piece": "r",
+            "san": "Rd1",
+            "uci": "h1d1",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Qe6",
+            "actualReplyUci": "e7e6"
+          },
+          {
+            "ply": 29,
+            "side": "w",
+            "piece": "b",
+            "san": "Bxd7+",
+            "uci": "b5d7",
+            "captured": "r",
+            "check": true,
+            "pieceOffered": false,
+            "actualReplySan": "Nxd7",
+            "actualReplyUci": "f6d7"
+          }
+        ],
+        "strategic": [],
+        "related": {
+          "ply": 9,
+          "side": "w",
+          "piece": "q",
+          "san": "Qxf3",
+          "uci": "d1f3",
+          "captured": "b",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "dxe5",
+          "actualReplyUci": "d6e5"
+        },
+        "projectionMemory": {
+          "ply": 9,
+          "side": "w",
+          "piece": "q",
+          "san": "Qxf3",
+          "uci": "d1f3",
+          "captured": "b",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "dxe5",
+          "actualReplyUci": "d6e5"
+        }
+      },
+      "neuralText": "Alba queria su amitámina. Me enseñaron una salida a izquierda. Fui el jugador que no se atrevo a buscar",
+      "neuralStatus": "GENERATED",
+      "formatAccepted": false,
+      "accepted": false,
+      "unsupported": [],
+      "wallMs": 41636.200000000186,
+      "ready": true,
+      "model": "onnx-community-qwen2-5-0-5b-instruct",
+      "backend": "wasm",
+      "lastMs": 41633.200000000186,
+      "firstTokenMs": 7148.200000000186,
+      "gpuDispatches": 0,
+      "adapter": null,
+      "network": "offline"
+    },
+    {
+      "count": 1026,
+      "category": "memoria_jugada",
+      "context": {
+        "fen": "1n2kb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 w k - 0 17",
+        "playerSide": "b",
+        "current": {
+          "ply": 32,
+          "side": "b",
+          "piece": "n",
+          "san": "Nxb8",
+          "uci": "d7b8",
+          "captured": "q",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Rd8#",
+          "actualReplyUci": "d1d8"
+        },
+        "recentSan": [
+          "Rxd7",
+          "Rxd7",
+          "Rd1",
+          "Qe6",
+          "Bxd7+",
+          "Nxd7",
+          "Qb8+",
+          "Nxb8"
+        ],
+        "immediate": [
+          {
+            "ply": 26,
+            "side": "b",
+            "piece": "r",
+            "san": "Rxd7",
+            "uci": "d8d7",
+            "captured": "r",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Rd1",
+            "actualReplyUci": "h1d1"
+          },
+          {
+            "ply": 28,
+            "side": "b",
+            "piece": "q",
+            "san": "Qe6",
+            "uci": "e7e6",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Bxd7+",
+            "actualReplyUci": "b5d7"
+          },
+          {
+            "ply": 30,
+            "side": "b",
+            "piece": "n",
+            "san": "Nxd7",
+            "uci": "f6d7",
+            "captured": "b",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Qb8+",
+            "actualReplyUci": "b3b8"
+          }
+        ],
+        "strategic": [],
+        "related": {
+          "ply": 8,
+          "side": "b",
+          "piece": "b",
+          "san": "Bxf3",
+          "uci": "g4f3",
+          "captured": "n",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Qxf3",
+          "actualReplyUci": "d1f3"
+        },
+        "projectionMemory": {
+          "ply": 10,
+          "side": "b",
+          "piece": "p",
+          "san": "dxe5",
+          "uci": "d6e5",
+          "captured": "p",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Bc4",
+          "actualReplyUci": "f1c4"
+        }
+      },
+      "neuralText": "El jugador jugo Nxb9 y captura dama, mientras que al contrario, el jugador jugaba dxe4 y capta peón. Mi",
+      "neuralStatus": "GENERATED",
+      "formatAccepted": false,
+      "accepted": false,
+      "unsupported": [
+        "dxe4"
+      ],
+      "wallMs": 40788.59999999963,
+      "ready": true,
+      "model": "onnx-community-qwen2-5-0-5b-instruct",
+      "backend": "wasm",
+      "lastMs": 40760.700000000186,
+      "firstTokenMs": 6726.799999999814,
+      "gpuDispatches": 0,
+      "adapter": null,
+      "network": "offline"
+    },
+    {
+      "count": 1027,
+      "category": "memoria_final",
+      "context": {
+        "fen": "1n1Rkb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2K5 b k - 1 17",
+        "playerSide": "w",
+        "current": {
+          "ply": 33,
+          "side": "w",
+          "piece": "r",
+          "san": "Rd8#",
+          "uci": "d1d8",
+          "classification": "CHECKMATE",
+          "check": true,
+          "pieceOffered": false
+        },
+        "recentSan": [
+          "Rxd7",
+          "Rd1",
+          "Qe6",
+          "Bxd7+",
+          "Nxd7",
+          "Qb8+",
+          "Nxb8",
+          "Rd8#"
+        ],
+        "immediate": [
+          {
+            "ply": 27,
+            "side": "w",
+            "piece": "r",
+            "san": "Rd1",
+            "uci": "h1d1",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Qe6",
+            "actualReplyUci": "e7e6"
+          },
+          {
+            "ply": 29,
+            "side": "w",
+            "piece": "b",
+            "san": "Bxd7+",
+            "uci": "b5d7",
+            "captured": "r",
+            "check": true,
+            "pieceOffered": false,
+            "actualReplySan": "Nxd7",
+            "actualReplyUci": "f6d7"
+          },
+          {
+            "ply": 31,
+            "side": "w",
+            "piece": "q",
+            "san": "Qb8+",
+            "uci": "b3b8",
+            "classification": "BRILLIANT",
+            "check": true,
+            "pieceOffered": true,
+            "actualReplySan": "Nxb8",
+            "actualReplyUci": "d7b8"
+          }
+        ],
+        "strategic": [],
+        "related": null,
+        "projectionMemory": {
+          "ply": 9,
+          "side": "w",
+          "piece": "q",
+          "san": "Qxf3",
+          "uci": "d1f3",
+          "captured": "b",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "dxe5",
+          "actualReplyUci": "d6e5"
+        },
+        "outcome": "loss",
+        "result": "Jaque mate",
+        "lastMove": {
+          "san": "Rd8#",
+          "uci": "d1d8",
+          "side": "w"
+        }
+      },
+      "neuralText": "En esta jugada, el jugador me jugó Qxf2, que no es una jugada válida. Mi recuerdo fue el último juego, donde",
+      "neuralStatus": "GENERATED",
+      "formatAccepted": false,
+      "accepted": false,
+      "unsupported": [
+        "Qxf2"
+      ],
+      "wallMs": 42774.700000000186,
+      "ready": true,
+      "model": "onnx-community-qwen2-5-0-5b-instruct",
+      "backend": "wasm",
+      "lastMs": 42773.10000000009,
+      "firstTokenMs": 7525.799999999814,
+      "gpuDispatches": 0,
+      "adapter": null,
+      "network": "offline"
+    },
+    {
+      "count": 1028,
+      "category": "memoria_final",
+      "context": {
+        "fen": "1n1Rkb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2K5 b k - 1 17",
+        "playerSide": "b",
+        "current": {
+          "ply": 32,
+          "side": "b",
+          "piece": "n",
+          "san": "Nxb8",
+          "uci": "d7b8",
+          "captured": "q",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Rd8#",
+          "actualReplyUci": "d1d8"
+        },
+        "recentSan": [
+          "Rxd7",
+          "Rd1",
+          "Qe6",
+          "Bxd7+",
+          "Nxd7",
+          "Qb8+",
+          "Nxb8",
+          "Rd8#"
+        ],
+        "immediate": [
+          {
+            "ply": 26,
+            "side": "b",
+            "piece": "r",
+            "san": "Rxd7",
+            "uci": "d8d7",
+            "captured": "r",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Rd1",
+            "actualReplyUci": "h1d1"
+          },
+          {
+            "ply": 28,
+            "side": "b",
+            "piece": "q",
+            "san": "Qe6",
+            "uci": "e7e6",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Bxd7+",
+            "actualReplyUci": "b5d7"
+          },
+          {
+            "ply": 30,
+            "side": "b",
+            "piece": "n",
+            "san": "Nxd7",
+            "uci": "f6d7",
+            "captured": "b",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Qb8+",
+            "actualReplyUci": "b3b8"
+          }
+        ],
+        "strategic": [],
+        "related": {
+          "ply": 8,
+          "side": "b",
+          "piece": "b",
+          "san": "Bxf3",
+          "uci": "g4f3",
+          "captured": "n",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Qxf3",
+          "actualReplyUci": "d1f3"
+        },
+        "projectionMemory": {
+          "ply": 10,
+          "side": "b",
+          "piece": "p",
+          "san": "dxe5",
+          "uci": "d6e5",
+          "captured": "p",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Bc4",
+          "actualReplyUci": "f1c4"
+        },
+        "outcome": "win",
+        "result": "Jaque mate",
+        "lastMove": {
+          "san": "Rd8#",
+          "uci": "d1d8",
+          "side": "w"
+        }
+      },
+      "neuralText": "Mejor juego: Rd7# - Juego ganado por 10-9. Mi recuerdo fue el deseo de ser un amigo.",
+      "neuralStatus": "GENERATED",
+      "formatAccepted": true,
+      "accepted": false,
+      "unsupported": [
+        "Rd7#"
+      ],
+      "wallMs": 40396,
+      "ready": true,
+      "model": "onnx-community-qwen2-5-0-5b-instruct",
+      "backend": "wasm",
+      "lastMs": 40394.89999999991,
+      "firstTokenMs": 7073.300000000279,
+      "gpuDispatches": 0,
+      "adapter": null,
+      "network": "offline"
+    }
+  ],
+  "corpus": [
+    {
+      "count": 1025,
+      "category": "memoria_jugada",
+      "context": {
+        "fen": "1Q2kb1r/p2n1ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 b k - 1 16",
+        "playerSide": "w",
+        "current": {
+          "ply": 31,
+          "side": "w",
+          "piece": "q",
+          "san": "Qb8+",
+          "uci": "b3b8",
+          "classification": "BRILLIANT",
+          "check": true,
+          "pieceOffered": true,
+          "actualReplySan": "Nxb8",
+          "actualReplyUci": "d7b8"
+        },
+        "recentSan": [
+          "Rd8",
+          "Rxd7",
+          "Rxd7",
+          "Rd1",
+          "Qe6",
+          "Bxd7+",
+          "Nxd7",
+          "Qb8+"
+        ],
+        "immediate": [
+          {
+            "ply": 25,
+            "side": "w",
+            "piece": "r",
+            "san": "Rxd7",
+            "uci": "d1d7",
+            "captured": "n",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Rxd7",
+            "actualReplyUci": "d8d7"
+          },
+          {
+            "ply": 27,
+            "side": "w",
+            "piece": "r",
+            "san": "Rd1",
+            "uci": "h1d1",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Qe6",
+            "actualReplyUci": "e7e6"
+          },
+          {
+            "ply": 29,
+            "side": "w",
+            "piece": "b",
+            "san": "Bxd7+",
+            "uci": "b5d7",
+            "captured": "r",
+            "check": true,
+            "pieceOffered": false,
+            "actualReplySan": "Nxd7",
+            "actualReplyUci": "f6d7"
+          }
+        ],
+        "strategic": [],
+        "related": {
+          "ply": 9,
+          "side": "w",
+          "piece": "q",
+          "san": "Qxf3",
+          "uci": "d1f3",
+          "captured": "b",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "dxe5",
+          "actualReplyUci": "d6e5"
+        },
+        "projectionMemory": {
+          "ply": 9,
+          "side": "w",
+          "piece": "q",
+          "san": "Qxf3",
+          "uci": "d1f3",
+          "captured": "b",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "dxe5",
+          "actualReplyUci": "d6e5"
+        }
+      }
+    },
+    {
+      "count": 1026,
+      "category": "memoria_jugada",
+      "context": {
+        "fen": "1n2kb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 w k - 0 17",
+        "playerSide": "b",
+        "current": {
+          "ply": 32,
+          "side": "b",
+          "piece": "n",
+          "san": "Nxb8",
+          "uci": "d7b8",
+          "captured": "q",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Rd8#",
+          "actualReplyUci": "d1d8"
+        },
+        "recentSan": [
+          "Rxd7",
+          "Rxd7",
+          "Rd1",
+          "Qe6",
+          "Bxd7+",
+          "Nxd7",
+          "Qb8+",
+          "Nxb8"
+        ],
+        "immediate": [
+          {
+            "ply": 26,
+            "side": "b",
+            "piece": "r",
+            "san": "Rxd7",
+            "uci": "d8d7",
+            "captured": "r",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Rd1",
+            "actualReplyUci": "h1d1"
+          },
+          {
+            "ply": 28,
+            "side": "b",
+            "piece": "q",
+            "san": "Qe6",
+            "uci": "e7e6",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Bxd7+",
+            "actualReplyUci": "b5d7"
+          },
+          {
+            "ply": 30,
+            "side": "b",
+            "piece": "n",
+            "san": "Nxd7",
+            "uci": "f6d7",
+            "captured": "b",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Qb8+",
+            "actualReplyUci": "b3b8"
+          }
+        ],
+        "strategic": [],
+        "related": {
+          "ply": 8,
+          "side": "b",
+          "piece": "b",
+          "san": "Bxf3",
+          "uci": "g4f3",
+          "captured": "n",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Qxf3",
+          "actualReplyUci": "d1f3"
+        },
+        "projectionMemory": {
+          "ply": 10,
+          "side": "b",
+          "piece": "p",
+          "san": "dxe5",
+          "uci": "d6e5",
+          "captured": "p",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Bc4",
+          "actualReplyUci": "f1c4"
+        }
+      }
+    },
+    {
+      "count": 1027,
+      "category": "memoria_final",
+      "context": {
+        "fen": "1n1Rkb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2K5 b k - 1 17",
+        "playerSide": "w",
+        "current": {
+          "ply": 33,
+          "side": "w",
+          "piece": "r",
+          "san": "Rd8#",
+          "uci": "d1d8",
+          "classification": "CHECKMATE",
+          "check": true,
+          "pieceOffered": false
+        },
+        "recentSan": [
+          "Rxd7",
+          "Rd1",
+          "Qe6",
+          "Bxd7+",
+          "Nxd7",
+          "Qb8+",
+          "Nxb8",
+          "Rd8#"
+        ],
+        "immediate": [
+          {
+            "ply": 27,
+            "side": "w",
+            "piece": "r",
+            "san": "Rd1",
+            "uci": "h1d1",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Qe6",
+            "actualReplyUci": "e7e6"
+          },
+          {
+            "ply": 29,
+            "side": "w",
+            "piece": "b",
+            "san": "Bxd7+",
+            "uci": "b5d7",
+            "captured": "r",
+            "check": true,
+            "pieceOffered": false,
+            "actualReplySan": "Nxd7",
+            "actualReplyUci": "f6d7"
+          },
+          {
+            "ply": 31,
+            "side": "w",
+            "piece": "q",
+            "san": "Qb8+",
+            "uci": "b3b8",
+            "classification": "BRILLIANT",
+            "check": true,
+            "pieceOffered": true,
+            "actualReplySan": "Nxb8",
+            "actualReplyUci": "d7b8"
+          }
+        ],
+        "strategic": [],
+        "related": null,
+        "projectionMemory": {
+          "ply": 9,
+          "side": "w",
+          "piece": "q",
+          "san": "Qxf3",
+          "uci": "d1f3",
+          "captured": "b",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "dxe5",
+          "actualReplyUci": "d6e5"
+        },
+        "outcome": "loss",
+        "result": "Jaque mate",
+        "lastMove": {
+          "san": "Rd8#",
+          "uci": "d1d8",
+          "side": "w"
+        }
+      }
+    },
+    {
+      "count": 1028,
+      "category": "memoria_final",
+      "context": {
+        "fen": "1n1Rkb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2K5 b k - 1 17",
+        "playerSide": "b",
+        "current": {
+          "ply": 32,
+          "side": "b",
+          "piece": "n",
+          "san": "Nxb8",
+          "uci": "d7b8",
+          "captured": "q",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Rd8#",
+          "actualReplyUci": "d1d8"
+        },
+        "recentSan": [
+          "Rxd7",
+          "Rd1",
+          "Qe6",
+          "Bxd7+",
+          "Nxd7",
+          "Qb8+",
+          "Nxb8",
+          "Rd8#"
+        ],
+        "immediate": [
+          {
+            "ply": 26,
+            "side": "b",
+            "piece": "r",
+            "san": "Rxd7",
+            "uci": "d8d7",
+            "captured": "r",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Rd1",
+            "actualReplyUci": "h1d1"
+          },
+          {
+            "ply": 28,
+            "side": "b",
+            "piece": "q",
+            "san": "Qe6",
+            "uci": "e7e6",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Bxd7+",
+            "actualReplyUci": "b5d7"
+          },
+          {
+            "ply": 30,
+            "side": "b",
+            "piece": "n",
+            "san": "Nxd7",
+            "uci": "f6d7",
+            "captured": "b",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Qb8+",
+            "actualReplyUci": "b3b8"
+          }
+        ],
+        "strategic": [],
+        "related": {
+          "ply": 8,
+          "side": "b",
+          "piece": "b",
+          "san": "Bxf3",
+          "uci": "g4f3",
+          "captured": "n",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Qxf3",
+          "actualReplyUci": "d1f3"
+        },
+        "projectionMemory": {
+          "ply": 10,
+          "side": "b",
+          "piece": "p",
+          "san": "dxe5",
+          "uci": "d6e5",
+          "captured": "p",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Bc4",
+          "actualReplyUci": "f1c4"
+        },
+        "outcome": "win",
+        "result": "Jaque mate",
+        "lastMove": {
+          "san": "Rd8#",
+          "uci": "d1d8",
+          "side": "w"
+        }
+      }
+    },
+    {
+      "count": 1029,
+      "category": "memoria_jugada",
+      "context": {
+        "fen": "rnb1kbnr/p2p1ppp/8/1p3NqP/4PBP1/3P1Q2/PPP5/RN3KR1 b kq - 0 15",
+        "playerSide": "w",
+        "current": {
+          "ply": 29,
+          "side": "w",
+          "piece": "b",
+          "san": "Bxf4",
+          "uci": "c1f4",
+          "captured": "p",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Qf6",
+          "actualReplyUci": "g5f6"
+        },
+        "recentSan": [
+          "cxb5",
+          "h4",
+          "Qg6",
+          "h5",
+          "Qg5",
+          "Qf3",
+          "Ng8",
+          "Bxf4"
+        ],
+        "immediate": [
+          {
+            "ply": 23,
+            "side": "w",
+            "piece": "p",
+            "san": "h4",
+            "uci": "h2h4",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Qg6",
+            "actualReplyUci": "g5g6"
+          },
+          {
+            "ply": 25,
+            "side": "w",
+            "piece": "p",
+            "san": "h5",
+            "uci": "h4h5",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Qg5",
+            "actualReplyUci": "g6g5"
+          },
+          {
+            "ply": 27,
+            "side": "w",
+            "piece": "q",
+            "san": "Qf3",
+            "uci": "d1f3",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Ng8",
+            "actualReplyUci": "f6g8"
+          }
+        ],
+        "strategic": [],
+        "related": {
+          "ply": 9,
+          "side": "w",
+          "piece": "b",
+          "san": "Bxb5",
+          "uci": "c4b5",
+          "captured": "p",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Nf6",
+          "actualReplyUci": "g8f6"
+        },
+        "projectionMemory": {
+          "ply": 9,
+          "side": "w",
+          "piece": "b",
+          "san": "Bxb5",
+          "uci": "c4b5",
+          "captured": "p",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Nf6",
+          "actualReplyUci": "g8f6"
+        }
+      }
+    },
+    {
+      "count": 1030,
+      "category": "memoria_jugada",
+      "context": {
+        "fen": "rnb1k1nr/p2p1ppp/8/1pbN1N1P/4PBP1/3P1Q2/PqP5/R4KR1 w kq - 0 18",
+        "playerSide": "b",
+        "current": {
+          "ply": 34,
+          "side": "b",
+          "piece": "q",
+          "san": "Qxb2",
+          "uci": "f6b2",
+          "captured": "p",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Bd6",
+          "actualReplyUci": "f4d6"
+        },
+        "recentSan": [
+          "Qf3",
+          "Ng8",
+          "Bxf4",
+          "Qf6",
+          "Nc3",
+          "Bc5",
+          "Nd5",
+          "Qxb2"
+        ],
+        "immediate": [
+          {
+            "ply": 28,
+            "side": "b",
+            "piece": "n",
+            "san": "Ng8",
+            "uci": "f6g8",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Bxf4",
+            "actualReplyUci": "c1f4"
+          },
+          {
+            "ply": 30,
+            "side": "b",
+            "piece": "q",
+            "san": "Qf6",
+            "uci": "g5f6",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Nc3",
+            "actualReplyUci": "b1c3"
+          },
+          {
+            "ply": 32,
+            "side": "b",
+            "piece": "b",
+            "san": "Bc5",
+            "uci": "f8c5",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Nd5",
+            "actualReplyUci": "c3d5"
+          }
+        ],
+        "strategic": [],
+        "related": null,
+        "projectionMemory": {
+          "ply": 6,
+          "side": "b",
+          "piece": "q",
+          "san": "Qh4+",
+          "uci": "d8h4",
+          "check": true,
+          "pieceOffered": false,
+          "actualReplySan": "Kf1",
+          "actualReplyUci": "e1f1"
+        }
+      }
+    },
+    {
+      "count": 1031,
+      "category": "memoria_final",
+      "context": {
+        "fen": "r1bk3r/p2pBpNp/n4n2/1p1NP2P/6P1/3P4/P1P1K3/q5b1 b - - 1 23",
+        "playerSide": "w",
+        "current": {
+          "ply": 45,
+          "side": "w",
+          "piece": "b",
+          "san": "Be7#",
+          "uci": "d6e7",
+          "classification": "CHECKMATE",
+          "check": true,
+          "pieceOffered": false
+        },
+        "recentSan": [
+          "Qxa1+",
+          "Ke2",
+          "Na6",
+          "Nxg7+",
+          "Kd8",
+          "Qf6+",
+          "Nxf6",
+          "Be7#"
+        ],
+        "immediate": [
+          {
+            "ply": 39,
+            "side": "w",
+            "piece": "k",
+            "san": "Ke2",
+            "uci": "f1e2",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Na6",
+            "actualReplyUci": "b8a6"
+          },
+          {
+            "ply": 41,
+            "side": "w",
+            "piece": "n",
+            "san": "Nxg7+",
+            "uci": "f5g7",
+            "captured": "p",
+            "check": true,
+            "pieceOffered": false,
+            "actualReplySan": "Kd8",
+            "actualReplyUci": "e8d8"
+          },
+          {
+            "ply": 43,
+            "side": "w",
+            "piece": "q",
+            "san": "Qf6+",
+            "uci": "f3f6",
+            "classification": "BRILLIANT",
+            "check": true,
+            "pieceOffered": true,
+            "actualReplySan": "Nxf6",
+            "actualReplyUci": "g8f6"
+          }
+        ],
+        "strategic": [],
+        "related": {
+          "ply": 9,
+          "side": "w",
+          "piece": "b",
+          "san": "Bxb5",
+          "uci": "c4b5",
+          "captured": "p",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Nf6",
+          "actualReplyUci": "g8f6"
+        },
+        "projectionMemory": {
+          "ply": 29,
+          "side": "w",
+          "piece": "b",
+          "san": "Bxf4",
+          "uci": "c1f4",
+          "captured": "p",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Qf6",
+          "actualReplyUci": "g5f6"
+        },
+        "outcome": "loss",
+        "result": "Jaque mate",
+        "lastMove": {
+          "san": "Be7#",
+          "uci": "d6e7",
+          "side": "w"
+        }
+      }
+    },
+    {
+      "count": 1032,
+      "category": "memoria_final",
+      "context": {
+        "fen": "r1bk3r/p2pBpNp/n4n2/1p1NP2P/6P1/3P4/P1P1K3/q5b1 b - - 1 23",
+        "playerSide": "b",
+        "current": {
+          "ply": 44,
+          "side": "b",
+          "piece": "n",
+          "san": "Nxf6",
+          "uci": "g8f6",
+          "captured": "q",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "Be7#",
+          "actualReplyUci": "d6e7"
+        },
+        "recentSan": [
+          "Qxa1+",
+          "Ke2",
+          "Na6",
+          "Nxg7+",
+          "Kd8",
+          "Qf6+",
+          "Nxf6",
+          "Be7#"
+        ],
+        "immediate": [
+          {
+            "ply": 38,
+            "side": "b",
+            "piece": "q",
+            "san": "Qxa1+",
+            "uci": "b2a1",
+            "captured": "r",
+            "check": true,
+            "pieceOffered": false,
+            "actualReplySan": "Ke2",
+            "actualReplyUci": "f1e2"
+          },
+          {
+            "ply": 40,
+            "side": "b",
+            "piece": "n",
+            "san": "Na6",
+            "uci": "b8a6",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Nxg7+",
+            "actualReplyUci": "f5g7"
+          },
+          {
+            "ply": 42,
+            "side": "b",
+            "piece": "k",
+            "san": "Kd8",
+            "uci": "e8d8",
+            "check": false,
+            "pieceOffered": false,
+            "actualReplySan": "Qf6+",
+            "actualReplyUci": "f3f6"
+          }
+        ],
+        "strategic": [],
+        "related": null,
+        "projectionMemory": {
+          "ply": 22,
+          "side": "b",
+          "piece": "p",
+          "san": "cxb5",
+          "uci": "c6b5",
+          "captured": "b",
+          "check": false,
+          "pieceOffered": false,
+          "actualReplySan": "h4",
+          "actualReplyUci": "h2h4"
+        },
+        "outcome": "win",
+        "result": "Jaque mate",
+        "lastMove": {
+          "san": "Be7#",
+          "uci": "d6e7",
+          "side": "w"
+        }
+      }
+    }
+  ],
+  "requestedBackend": "wasm",
+  "modelTransport": "verified-local-diagnostic"
+}

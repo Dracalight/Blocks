@@ -23,6 +23,7 @@ if repair:
         subprocess.run(['node', 'scripts/mittens-repair-corpus.js', str(corpus_path)], check=True)
     fixed = json.loads(corpus_path.read_text())
     only_distant = os.getenv('NEXUS_REPAIR_ONLY_DISTANT') == '1'
+    kind = os.getenv('NEXUS_REPAIR_CATEGORY')
     per_kind = int(os.getenv('NEXUS_REPAIR_PER_KIND', '4'))
     if not 1 <= per_kind <= 4 or fixed['schema'] != 2 or len(fixed['corpus']) != 32:
         raise ValueError('Corpus o número de muestras por categoría no válido')
@@ -30,10 +31,12 @@ if repair:
     for row in fixed['corpus']:
         key = row['category']
         counts[key] = counts.get(key, 0) + 1
-        if counts[key] <= per_kind and (not only_distant or key.startswith('memoria_')):
+        if counts[key] <= per_kind and (not only_distant or key.startswith('memoria_')) and (not kind or key == kind):
             sample.append(row)
     if len(counts) != 8 or set(counts.values()) != {4}:
         raise ValueError('El corpus no tiene cuatro casos por cada una de ocho categorías')
+    if not sample:
+        raise ValueError('No hay casos en la categoría solicitada')
     evidence = {'corpus': sample, 'requestedBackend': device, 'sample': []}
     path.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + '\n')
 with sync_playwright() as playwright, TemporaryDirectory(prefix="nexus-browser-") as profile:

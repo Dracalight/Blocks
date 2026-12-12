@@ -38,6 +38,10 @@ test('desenlaces verificados, prosa corta y rechazo de una contradicción o una 
   const leaked = 'Tu Qh5 me recordó el tren que perdí.'
   assert.equal(projectionFitsLore(leaked, omitted), true)
   assert.equal(projectionFitsLore(leaked, omitted, { compact: true }), false)
+  assert.equal(projectionFitsLore('Tu Dh5 me recordó el tren que perdí.', omitted, { compact: true }), false)
+  assert.deepEqual(unsupportedNotation('Con Db8+ dejaste un asiento vacío.', { current: { san: 'Qb8+' } },
+    { compact: true }), [])
+  assert.equal(conciseProjection('Mi recuerdo (Mittens): jamás quise mirar atrás.', prompt), '')
   assert.equal(projectionFitsLore('Tu padre se fue y por eso aún me buscas.', ctx), false)
   assert.equal(conciseProjection('El tren se fue.Yo esperé.Alba nunca llegó.', prompt), '')
   assert.equal(conciseProjection('Vuelve. Se va. Nada se queda.', prompt), '')
