@@ -17,6 +17,7 @@ for (const id of candidates) {
   const { sha } = await response.json()
   const result = spawnSync(process.execPath, ['scripts/lock-model.js', id, sha], { stdio: 'inherit' })
   if (result.status === 0) {
+    console.log('Modelo bloqueado:', id, sha)
     selected = true
     break
   }

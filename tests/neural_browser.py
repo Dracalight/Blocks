@@ -9,19 +9,22 @@ with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=executable, args=['--no-sandbox'])
     context = browser.new_context(viewport={'width': 428, 'height': 926})
     page = context.new_page()
+    page.on('pageerror', lambda error: print('PAGE_ERROR', error, flush=True))
+    page.on('requestfailed', lambda request: print('FETCH_ERROR', request.url, request.failure, flush=True))
     page.goto(url)
     page.wait_for_function('navigator.serviceWorker.controller !== null')
     page.get_by_text('Modelos locales', exact=True).click()
     page.locator('#model-download').click()
     page.wait_for_function("""
-        [...document.querySelectorAll('#model-info,#model-status')].some(
-          x=>x.textContent.includes('Modelo verificado'))
-        || (document.querySelector('#model-progress').hidden
-            && !document.querySelector('#model-download').disabled)
+        !['Generación procedural disponible.', 'Descargando y verificando…']
+          .includes(document.querySelector('#model-status').textContent)
     """, timeout=600000)
     assert 'Modelo verificado' in page.locator('#model-status').inner_text(), page.locator('#model-status').inner_text()
     page.locator('#model-load').click()
-    page.wait_for_function("!document.querySelector('#model-load').disabled", timeout=240000)
+    page.wait_for_function("""!['Generación procedural disponible.',
+        'Modelo verificado y guardado. Pulsa Cargar para iniciar una prueba.',
+        'Cargando y ejecutando una prueba de inferencia…']
+          .includes(document.querySelector('#model-status').textContent)""", timeout=240000)
     observed = page.locator('#model-status').inner_text()
     assert 'Inferencia local disponible' in observed, observed
     page.evaluate('''async () => {
@@ -34,7 +37,9 @@ with sync_playwright() as playwright:
     page.get_by_text('Modelos locales', exact=True).click()
     page.locator('#model-choice').select_option(online_model)
     page.locator('#model-load').click()
-    page.wait_for_function("!document.querySelector('#model-load').disabled", timeout=240000)
+    page.wait_for_function("""!['Generación procedural disponible.',
+        'Cargando y ejecutando una prueba de inferencia…']
+          .includes(document.querySelector('#model-status').textContent)""", timeout=240000)
     offline_status = page.locator('#model-status').inner_text()
     assert 'Inferencia local disponible' in offline_status, offline_status
     corpus = [json.loads(line) for line in Path('results/v3-projections.jsonl').read_text().splitlines()]
