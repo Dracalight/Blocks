@@ -1,4 +1,4 @@
-import { AutoModelForCausalLM, AutoTokenizer, env, TextGenerationPipeline } from './vendor/transformers.web.min.js'
+import { AutoModelForCausalLM, env, PreTrainedTokenizer, TextGenerationPipeline } from './vendor/transformers.web.min.js'
 
 env.allowRemoteModels = false
 env.allowLocalModels = true
@@ -24,7 +24,16 @@ self.onmessage = async ({ data }) => {
       configureWasm(device)
       const modelPath = model.id + '-' + model.revision
       const options = { device, dtype: model.quantization, local_files_only: true }
-      const tokenizer = await AutoTokenizer.from_pretrained(modelPath, options)
+      // The library's tokenizer discovery omits absolute local HTTP paths.
+      // Read the two verified resources explicitly from our offline namespace.
+      const [tokenizerJSON, tokenizerConfig] = await Promise.all(
+        ['tokenizer.json', 'tokenizer_config.json'].map(async file => {
+          const response = await fetch(new URL(modelPath + '/' + file, env.localModelPath))
+          if (!response.ok) throw Error('No está disponible ' + file)
+          return response.json()
+        })
+      )
+      const tokenizer = new PreTrainedTokenizer(tokenizerJSON, tokenizerConfig)
       const decoder = await AutoModelForCausalLM.from_pretrained(modelPath, options)
       generator = new TextGenerationPipeline({ task: 'text-generation', model: decoder, tokenizer })
       self.postMessage({ id, result: true })

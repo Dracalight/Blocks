@@ -1,4 +1,4 @@
-const cacheName = 'nexus-mittens-v3-04'
+const cacheName = 'nexus-mittens-v3-05'
 const files = [
   './', './index.html', './style.css', './game.js', './chess.js', './engine.js', './analyzer.js',
   './hardware.js', './neural-runtime.js', './resource-scheduler.js', './narrative.js',
