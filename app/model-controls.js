@@ -76,7 +76,9 @@ export async function bindModelControls(canLoad) {
     if (device === 'auto') device = model.quantization !== 'q4f16' &&
       (!navigator.gpu || model.projectionQuality !== 'PASS') ? 'wasm' : 'webgpu'
     status.textContent = 'Cargando y ejecutando una prueba de inferencia…'
-    await neural.loadModel(model, device, { profileGpu: globalThis.location.hostname === 'localhost' && new URLSearchParams(location.search).get('ort-profile') === '1' })
+    const profileGpu = device === 'webgpu' && new URLSearchParams(location.search).get('ort-profile') === '1' &&
+      (location.hostname === 'localhost' || (globalThis.isSecureContext && model.diagnostic === true))
+    await neural.loadModel(model, device, { profileGpu })
     status.textContent = 'Inferencia local disponible · ' + device + ' · ' + Math.round(neural.metrics().lastMs) + ' ms'
     if (!neural.projectionEligible) status.textContent += ' · Diagnóstico'
   })

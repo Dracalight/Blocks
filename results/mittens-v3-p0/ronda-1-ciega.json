@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "events": [
+    {
+      "count": 1001,
+      "category": "sacrificio_dama",
+      "context": {
+        "fen": "1n2kb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 w - - 0 17",
+        "playerSide": "w",
+        "current": {
+          "ply": 31,
+          "side": "w",
+          "piece": "q",
+          "san": "Qb8+",
+          "uci": "b3b8",
+          "classification": "BRILLIANT",
+          "check": true,
+          "pieceOffered": true,
+          "actualReplySan": "Nxb8",
+          "actualReplyUci": "d7b8"
+        },
+        "recentSan": [
+          "Qb8+",
+          "Nxb8"
+        ],
+        "immediate": [],
+        "strategic": [],
+        "related": null
+      },
+      "responses": [
+        {
+          "code": "0c70313812b9b6db",
+          "text": "El jugador jugo Qb2+ y se quedo sin opciones. La respuesta Nxa2 capturara al jugador. El jugador se fue buscando"
+        },
+        {
+          "code": "54c668d82b6ca66e",
+          "text": "\"No hay que decir que se puede que el jugadero no pueda capturar la dama. No puedes capt"
+        }
+      ]
+    },
+    {
+      "count": 1005,
+      "category": "victoria",
+      "context": {
+        "fen": "7k/6Q1/5K2/8/8/8/8/8 b - - 1 1",
+        "playerSide": "w",
+        "current": null,
+        "recentSan": [
+          "Qg7#"
+        ],
+        "immediate": [],
+        "strategic": [],
+        "related": null,
+        "outcome": "loss",
+        "result": "Jaque mate",
+        "lastMove": {
+          "san": "Qg7#",
+          "uci": "g6g7",
+          "side": "w"
+        }
+      },
+      "responses": [
+        {
+          "code": "07ff8d611a131463",
+          "text": "\"No puedo decir nada más que que se pueda decir en un lenguaje clave. No puede"
+        },
+        {
+          "code": "219f4b80b3e77bc4",
+          "text": "El jugador me gano por jaake mate; la última jugata fue Qg#.\nAlba queria su amnistía. Me subiste al"
+        }
+      ]
+    },
+    {
+      "count": 1006,
+      "category": "derrota",
+      "context": {
+        "fen": "7k/6Q1/5K2/8/8/8/8/8 b - - 1 1",
+        "playerSide": "b",
+        "current": null,
+        "recentSan": [
+          "Qg7#"
+        ],
+        "immediate": [],
+        "strategic": [],
+        "related": null,
+        "outcome": "win",
+        "result": "Jaque mate",
+        "lastMove": {
+          "san": "Qg7#",
+          "uci": "g6g7",
+          "side": "w"
+        }
+      },
+      "responses": [
+        {
+          "code": "4aad5710da617e30",
+          "text": "\"No puedes quejear en tu recherché de Alcaña.\""
+        },
+        {
+          "code": "a23b762f1f588b7d",
+          "text": "Mis amigos me han apoyado durante todo el torneio, y hoy, después de ganar la partida, me siento orgulloso de mi"
+        }
+      ]
+    },
+    {
+      "count": 1007,
+      "category": "oportunidad_perdida",
+      "context": {
+        "fen": "7k/4K3/6Q1/8/8/8/8/8 b - - 1 1",
+        "playerSide": "w",
+        "current": {
+          "ply": 1,
+          "side": "w",
+          "piece": "k",
+          "san": "Ke7",
+          "uci": "f6e7",
+          "classification": "MISSED_OPPORTUNITY",
+          "check": false,
+          "pieceOffered": false,
+          "engineAlternativeUci": "g6g7"
+        },
+        "recentSan": [
+          "Ke7"
+        ],
+        "immediate": [],
+        "strategic": [],
+        "related": null
+      },
+      "responses": [
+        {
+          "code": "156bb9b1cb0b3c8d",
+          "text": "El jugador jugo Ke7, pero al final se dejaba escapar un poco de ventaja. Cuando se le reveló, Alba lo reconoci"
+        },
+        {
+          "code": "9d40d6a21ddb36b1",
+          "text": "\"No hay un poco de vacaciones en este caso.\""
+        }
+      ]
+    },
+    {
+      "count": 1017,
+      "category": "tablas",
+      "context": {
+        "fen": "7k/5K2/6Q1/8/8/8/8/8 b - - 0 1",
+        "playerSide": "w",
+        "current": null,
+        "recentSan": [],
+        "immediate": [],
+        "strategic": [],
+        "related": null,
+        "outcome": "draw",
+        "result": "Ahogado",
+        "lastMove": null
+      },
+      "responses": [
+        {
+          "code": "73f6594758ddb012",
+          "text": "\"No puedes pasar el jugado en este caso.\""
+        },
+        {
+          "code": "880391f1aa003b41",
+          "text": "Mis amigos me dieron la oportunidad de jugar a la partida más importante de mi vida, donde el juego se desató sin premeditación. F"
+        }
+      ]
+    },
+    {
+      "count": 1021,
+      "category": "decision_irreversible",
+      "context": {
+        "fen": "Q6k/8/8/8/8/8/8/4K3 b - - 0 1",
+        "playerSide": "w",
+        "current": {
+          "ply": 1,
+          "side": "w",
+          "piece": "p",
+          "san": "a8=Q+",
+          "uci": "a7a8q",
+          "promotion": "q",
+          "check": true,
+          "pieceOffered": false
+        },
+        "recentSan": [
+          "a8=Q+"
+        ],
+        "immediate": [],
+        "strategic": [],
+        "related": null
+      },
+      "responses": [
+        {
+          "code": "7a74f676f514199d",
+          "text": "El jugador, al ver que su amigo no estaba, decidió irse a buscarle."
+        },
+        {
+          "code": "9a2e23abf9b53a23",
+          "text": "\"No hay que decir que el jugado real fue un poco imprecazional. No hay que pensar en que el misma rec"
+        }
+      ]
+    }
+  ]
+}

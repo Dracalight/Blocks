@@ -1,0 +1,368 @@
+{
+  "browser": "158.0.8127.0",
+  "online": "Inferencia local disponible · wasm · 8083 ms · Diagnóstico",
+  "offline": "Inferencia local disponible · wasm · 8028 ms · Diagnóstico",
+  "model": "huggingfacetb-smollm2-360m-instruct",
+  "sample": [
+    {
+      "count": 1001,
+      "category": "sacrificio_dama",
+      "context": {
+        "fen": "1n2kb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 w - - 0 17",
+        "playerSide": "w",
+        "current": {
+          "ply": 31,
+          "side": "w",
+          "piece": "q",
+          "san": "Qb8+",
+          "uci": "b3b8",
+          "classification": "BRILLIANT",
+          "check": true,
+          "pieceOffered": true,
+          "actualReplySan": "Nxb8",
+          "actualReplyUci": "d7b8"
+        },
+        "recentSan": [
+          "Qb8+",
+          "Nxb8"
+        ],
+        "immediate": [],
+        "strategic": [],
+        "related": null
+      },
+      "neuralText": "\"No hay que decir que se puede que el jugadero no pueda capturar la dama. No puedes capt",
+      "neuralStatus": "GENERATED",
+      "formatAccepted": false,
+      "accepted": false,
+      "unsupported": [],
+      "wallMs": 34952.60000000009,
+      "ready": true,
+      "model": "huggingfacetb-smollm2-360m-instruct",
+      "backend": "wasm",
+      "lastMs": 34949.89999999991,
+      "firstTokenMs": 8339.19999999972,
+      "gpuDispatches": 0,
+      "adapter": null,
+      "network": "offline"
+    },
+    {
+      "count": 1005,
+      "category": "victoria",
+      "context": {
+        "fen": "7k/6Q1/5K2/8/8/8/8/8 b - - 1 1",
+        "playerSide": "w",
+        "current": null,
+        "recentSan": [
+          "Qg7#"
+        ],
+        "immediate": [],
+        "strategic": [],
+        "related": null,
+        "outcome": "loss",
+        "result": "Jaque mate",
+        "lastMove": {
+          "san": "Qg7#",
+          "uci": "g6g7",
+          "side": "w"
+        }
+      },
+      "neuralText": "\"No puedo decir nada más que que se pueda decir en un lenguaje clave. No puede",
+      "neuralStatus": "GENERATED",
+      "formatAccepted": false,
+      "accepted": false,
+      "unsupported": [],
+      "wallMs": 32679.69999999972,
+      "ready": true,
+      "model": "huggingfacetb-smollm2-360m-instruct",
+      "backend": "wasm",
+      "lastMs": 32678.399999999907,
+      "firstTokenMs": 7391.100000000093,
+      "gpuDispatches": 0,
+      "adapter": null,
+      "network": "offline"
+    },
+    {
+      "count": 1006,
+      "category": "derrota",
+      "context": {
+        "fen": "7k/6Q1/5K2/8/8/8/8/8 b - - 1 1",
+        "playerSide": "b",
+        "current": null,
+        "recentSan": [
+          "Qg7#"
+        ],
+        "immediate": [],
+        "strategic": [],
+        "related": null,
+        "outcome": "win",
+        "result": "Jaque mate",
+        "lastMove": {
+          "san": "Qg7#",
+          "uci": "g6g7",
+          "side": "w"
+        }
+      },
+      "neuralText": "\"No puedes quejear en tu recherché de Alcaña.\"",
+      "neuralStatus": "GENERATED",
+      "formatAccepted": true,
+      "accepted": true,
+      "unsupported": [],
+      "wallMs": 22410,
+      "ready": true,
+      "model": "huggingfacetb-smollm2-360m-instruct",
+      "backend": "wasm",
+      "lastMs": 22396.600000000093,
+      "firstTokenMs": 7159.4000000003725,
+      "gpuDispatches": 0,
+      "adapter": null,
+      "network": "offline"
+    },
+    {
+      "count": 1007,
+      "category": "oportunidad_perdida",
+      "context": {
+        "fen": "7k/4K3/6Q1/8/8/8/8/8 b - - 1 1",
+        "playerSide": "w",
+        "current": {
+          "ply": 1,
+          "side": "w",
+          "piece": "k",
+          "san": "Ke7",
+          "uci": "f6e7",
+          "classification": "MISSED_OPPORTUNITY",
+          "check": false,
+          "pieceOffered": false,
+          "engineAlternativeUci": "g6g7"
+        },
+        "recentSan": [
+          "Ke7"
+        ],
+        "immediate": [],
+        "strategic": [],
+        "related": null
+      },
+      "neuralText": "\"No hay un poco de vacaciones en este caso.\"",
+      "neuralStatus": "GENERATED",
+      "formatAccepted": true,
+      "accepted": true,
+      "unsupported": [],
+      "wallMs": 20203.799999999814,
+      "ready": true,
+      "model": "huggingfacetb-smollm2-360m-instruct",
+      "backend": "wasm",
+      "lastMs": 20195.900000000373,
+      "firstTokenMs": 7024.800000000279,
+      "gpuDispatches": 0,
+      "adapter": null,
+      "network": "offline"
+    },
+    {
+      "count": 1017,
+      "category": "tablas",
+      "context": {
+        "fen": "7k/5K2/6Q1/8/8/8/8/8 b - - 0 1",
+        "playerSide": "w",
+        "current": null,
+        "recentSan": [],
+        "immediate": [],
+        "strategic": [],
+        "related": null,
+        "outcome": "draw",
+        "result": "Ahogado",
+        "lastMove": null
+      },
+      "neuralText": "\"No puedes pasar el jugado en este caso.\"",
+      "neuralStatus": "GENERATED",
+      "formatAccepted": true,
+      "accepted": true,
+      "unsupported": [],
+      "wallMs": 19942,
+      "ready": true,
+      "model": "huggingfacetb-smollm2-360m-instruct",
+      "backend": "wasm",
+      "lastMs": 19941.399999999907,
+      "firstTokenMs": 6837.399999999907,
+      "gpuDispatches": 0,
+      "adapter": null,
+      "network": "offline"
+    },
+    {
+      "count": 1021,
+      "category": "decision_irreversible",
+      "context": {
+        "fen": "Q6k/8/8/8/8/8/8/4K3 b - - 0 1",
+        "playerSide": "w",
+        "current": {
+          "ply": 1,
+          "side": "w",
+          "piece": "p",
+          "san": "a8=Q+",
+          "uci": "a7a8q",
+          "promotion": "q",
+          "check": true,
+          "pieceOffered": false
+        },
+        "recentSan": [
+          "a8=Q+"
+        ],
+        "immediate": [],
+        "strategic": [],
+        "related": null
+      },
+      "neuralText": "\"No hay que decir que el jugado real fue un poco imprecazional. No hay que pensar en que el misma rec",
+      "neuralStatus": "GENERATED",
+      "formatAccepted": false,
+      "accepted": false,
+      "unsupported": [],
+      "wallMs": 32475.299999999814,
+      "ready": true,
+      "model": "huggingfacetb-smollm2-360m-instruct",
+      "backend": "wasm",
+      "lastMs": 32474.399999999907,
+      "firstTokenMs": 7911.899999999907,
+      "gpuDispatches": 0,
+      "adapter": null,
+      "network": "offline"
+    }
+  ],
+  "corpus": [
+    {
+      "count": 1001,
+      "category": "sacrificio_dama",
+      "context": {
+        "fen": "1n2kb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4 w - - 0 17",
+        "playerSide": "w",
+        "current": {
+          "ply": 31,
+          "side": "w",
+          "piece": "q",
+          "san": "Qb8+",
+          "uci": "b3b8",
+          "classification": "BRILLIANT",
+          "check": true,
+          "pieceOffered": true,
+          "actualReplySan": "Nxb8",
+          "actualReplyUci": "d7b8"
+        },
+        "recentSan": [
+          "Qb8+",
+          "Nxb8"
+        ],
+        "immediate": [],
+        "strategic": [],
+        "related": null
+      }
+    },
+    {
+      "count": 1005,
+      "category": "victoria",
+      "context": {
+        "fen": "7k/6Q1/5K2/8/8/8/8/8 b - - 1 1",
+        "playerSide": "w",
+        "current": null,
+        "recentSan": [
+          "Qg7#"
+        ],
+        "immediate": [],
+        "strategic": [],
+        "related": null,
+        "outcome": "loss",
+        "result": "Jaque mate",
+        "lastMove": {
+          "san": "Qg7#",
+          "uci": "g6g7",
+          "side": "w"
+        }
+      }
+    },
+    {
+      "count": 1006,
+      "category": "derrota",
+      "context": {
+        "fen": "7k/6Q1/5K2/8/8/8/8/8 b - - 1 1",
+        "playerSide": "b",
+        "current": null,
+        "recentSan": [
+          "Qg7#"
+        ],
+        "immediate": [],
+        "strategic": [],
+        "related": null,
+        "outcome": "win",
+        "result": "Jaque mate",
+        "lastMove": {
+          "san": "Qg7#",
+          "uci": "g6g7",
+          "side": "w"
+        }
+      }
+    },
+    {
+      "count": 1007,
+      "category": "oportunidad_perdida",
+      "context": {
+        "fen": "7k/4K3/6Q1/8/8/8/8/8 b - - 1 1",
+        "playerSide": "w",
+        "current": {
+          "ply": 1,
+          "side": "w",
+          "piece": "k",
+          "san": "Ke7",
+          "uci": "f6e7",
+          "classification": "MISSED_OPPORTUNITY",
+          "check": false,
+          "pieceOffered": false,
+          "engineAlternativeUci": "g6g7"
+        },
+        "recentSan": [
+          "Ke7"
+        ],
+        "immediate": [],
+        "strategic": [],
+        "related": null
+      }
+    },
+    {
+      "count": 1017,
+      "category": "tablas",
+      "context": {
+        "fen": "7k/5K2/6Q1/8/8/8/8/8 b - - 0 1",
+        "playerSide": "w",
+        "current": null,
+        "recentSan": [],
+        "immediate": [],
+        "strategic": [],
+        "related": null,
+        "outcome": "draw",
+        "result": "Ahogado",
+        "lastMove": null
+      }
+    },
+    {
+      "count": 1021,
+      "category": "decision_irreversible",
+      "context": {
+        "fen": "Q6k/8/8/8/8/8/8/4K3 b - - 0 1",
+        "playerSide": "w",
+        "current": {
+          "ply": 1,
+          "side": "w",
+          "piece": "p",
+          "san": "a8=Q+",
+          "uci": "a7a8q",
+          "promotion": "q",
+          "check": true,
+          "pieceOffered": false
+        },
+        "recentSan": [
+          "a8=Q+"
+        ],
+        "immediate": [],
+        "strategic": [],
+        "related": null
+      }
+    }
+  ],
+  "requestedBackend": "wasm",
+  "modelTransport": "verified-local-diagnostic"
+}

@@ -1,4 +1,5 @@
-import { AutoModelForCausalLM, env, PreTrainedTokenizer, TextGenerationPipeline } from './vendor/transformers.web.min.js'
+import { AutoModelForCausalLM, env, PreTrainedTokenizer, TextGenerationPipeline, TextStreamer } from './vendor/transformers.web.min.js'
+import { describeGpuAdapter } from './neural-runtime.js'
 
 env.allowRemoteModels = false
 env.allowLocalModels = true
@@ -19,13 +20,10 @@ let adapterInfo
 let gpuDispatches = 0
 let modelId
 
-async function configureGpu(profileGpu) {
+async function configureGpu(quantization, profileGpu) {
   const adapter = await self.navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' })
-  if (!adapter) throw Error('WebGPU no ofrece un adaptador al Worker')
+  adapterInfo = describeGpuAdapter(adapter, { quantization, profileGpu })
   env.backends.onnx.webgpu.adapter = adapter
-  const { vendor, architecture, description, isFallbackAdapter } = adapter.info ?? {}
-  adapterInfo = { vendor, architecture, description, isFallbackAdapter }
-  if (profileGpu && !adapter.features.has('timestamp-query')) throw Error('WebGPU no ofrece timestamps de ejecución')
   if (profileGpu) {
     env.backends.onnx.webgpu.profiling = {
       mode: 'default', ondata: () => { gpuDispatches++ }
@@ -39,7 +37,7 @@ self.onmessage = async ({ data }) => {
     if (data.type === 'load') {
       const { model, device, profileGpu } = data
       modelId = model.id
-      if (device === 'webgpu') await configureGpu(profileGpu)
+      if (device === 'webgpu') await configureGpu(model.quantization, profileGpu)
       configureWasm(device)
       const modelPath = model.id + '-' + model.revision
       const options = { device, dtype: model.quantization, local_files_only: true,
@@ -67,8 +65,15 @@ self.onmessage = async ({ data }) => {
       const messages = modelId.includes('gemma') && data.messages[0]?.role === 'system'
         ? [{ role: 'user', content: data.messages.map(message => message.content).join('\n') }]
         : data.messages
+      let firstTokenMs
+      const streamer = new TextStreamer(generator.tokenizer, {
+        skip_prompt: true, callback_function: () => {},
+        token_callback_function: tokens => {
+          if (firstTokenMs === undefined && tokens.length) firstTokenMs = performance.now() - started
+        }
+      })
       const output = await generator(messages, {
-        max_new_tokens: data.maxTokens, return_full_text: false, do_sample: false,
+        max_new_tokens: data.maxTokens, return_full_text: false, do_sample: false, streamer,
         no_repeat_ngram_size: 3, repetition_penalty: 1.08,
         tokenizer_encode_kwargs: { enable_thinking: false }
       })
@@ -76,7 +81,7 @@ self.onmessage = async ({ data }) => {
       const text = Array.isArray(generated) ? generated.at(-1)?.content : generated
       if (typeof text !== 'string') throw Error('Respuesta del modelo inválida')
       self.postMessage({ id, result: { text, ms: performance.now() - started,
-        gpuDispatches: gpuDispatches - beginDispatches, adapter: adapterInfo } })
+        firstTokenMs, gpuDispatches: gpuDispatches - beginDispatches, adapter: adapterInfo } })
     }
   } catch (error) {
     console.error(error)

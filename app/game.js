@@ -121,7 +121,7 @@ function comment({row,fen}, token){
  const mode=$('mode').value
  if(mode==='Silencioso'||rows.length%Number($('frequency').value))return
  const intensity=Number($('intensity').value), length=$('length').value
- const context=narrativeContext(rows,row,fen,game.history().slice(0,row.ply))
+ const context=narrativeContext(rows,row,fen,game.history().slice(0,row.ply),side)
  showSpeech(project(row,mode,rows.length,intensity,context),'Procedural')
  neuralComment(context,token,{mode,intensity,length,journal:readLoreJournal(localStorage),gameId})
  if($('provider').value==='Proveedor configurado'&&$('speech').textContent){
@@ -145,7 +145,7 @@ function finalContext(){
   game.isDraw()?'1/2-1/2':game.getHeaders().Result
  const history=game.history({verbose:true})
  const last=history.at(-1)
- const context=narrativeContext(rows,rows.at(-1),game.fen(),history.map(move=>move.san))
+ const context=narrativeContext(rows,rows.at(-1),game.fen(),history.map(move=>move.san),side)
  return {...context,outcome:mittensOutcome(result,side),result:terminal(),lastMove:last?
   {san:last.san,uci:last.lan,side:last.color}:null}
 }
@@ -173,7 +173,7 @@ function neuralComment(context,token,settings,final=false){
   const output=await neural.generate(messages,settings.length==='Breve'?32:44,{interactive:true})
   const phrase=conciseProjection(output,messages)
   if(signal.aborted||epoch!==token)return
-  if(projectionFitsLore(phrase,context)){
+  if(projectionFitsLore(phrase,context,{compact:true})){
    const text=phrase.trim().slice(0,420)
    const source='Modelo local · '+Math.round(neural.metrics().lastMs)+' ms'
    if(final){closing={outcome:context.outcome,text,source};save()}
@@ -283,7 +283,7 @@ $('summarize').onclick=()=>{
  $('narrative-summary').textContent='Generando resumen…'
  scheduler.background(async signal=>{
   const result=conciseProjection(await neural.generate(messages,44,{interactive:true}),messages)
-  if(token===epoch&&!signal.aborted&&$('mode').value!=='Silencioso')summaryText=projectionFitsLore(result,context)?result.trim().slice(0,600):'La respuesta neuronal no pasó la revisión automática.'
+  if(token===epoch&&!signal.aborted&&$('mode').value!=='Silencioso')summaryText=projectionFitsLore(result,context,{compact:true})?result.trim().slice(0,600):'La respuesta neuronal no pasó la revisión automática.'
  }).catch(error=>{
   if(token===epoch&&error.name!=='AbortError')summaryText=error.message
  }).finally(()=>{if(token===epoch)showReview()})
