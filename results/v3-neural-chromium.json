@@ -1,0 +1,708 @@
+{
+  "browser": "158.0.8127.88",
+  "online": "Inferencia local disponible · wasm · 7538 ms",
+  "offline": "Inferencia local disponible · wasm · 7553 ms",
+  "model": "huggingfacetb-smollm2-360m-instruct",
+  "sample": [
+    {
+      "opening": "e4 e5",
+      "count": 1,
+      "context": {
+        "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+        "current": {
+          "ply": 3,
+          "side": "w",
+          "san": "Nf3",
+          "uci": "g1f3",
+          "classification": "BEST",
+          "beforeCp": 53,
+          "afterCp": 54,
+          "lossCp": 0,
+          "check": false,
+          "pieceOffered": false,
+          "engineAlternativeUci": "g1f3",
+          "engineReplyUci": "g8f6",
+          "opponentChecksOrCaptures": []
+        },
+        "recentSan": [
+          "e4",
+          "e5",
+          "Nf3"
+        ],
+        "immediate": [],
+        "strategic": [],
+        "related": null
+      },
+      "procedural": "Con Nf3 cambiaste el paisaje; la paciencia también ocupa espacio.",
+      "proceduralMs": 0.06741999999997006,
+      "neuralStatus": "PASS",
+      "neuralText": "\"personalidad\":\"Filósofo\",\"intensidad\":2,\"longitud\":\"Breve\",\"partida\":{\"fen\":\"rnbqkbn",
+      "ready": true,
+      "model": "huggingfacetb-smollm2-360m-instruct",
+      "backend": "wasm",
+      "lastMs": 37276.10000000009,
+      "network": "offline"
+    },
+    {
+      "opening": "e4 e5",
+      "count": 34,
+      "context": {
+        "fen": "3r1b1r/1k3pp1/p2p1n1p/2p5/p4B2/3P1nPB/PPPQ1P1P/2K4R w - - 0 19",
+        "current": {
+          "ply": 36,
+          "side": "b",
+          "san": "Kxb7",
+          "uci": "b8b7",
+          "classification": "BEST",
+          "beforeCp": -725,
+          "afterCp": -734,
+          "lossCp": 9,
+          "captured": "r",
+          "check": false,
+          "pieceOffered": false,
+          "engineAlternativeUci": "b8b7",
+          "engineReplyUci": "h3g2",
+          "opponentChecksOrCaptures": [
+            "Bxd6",
+            "Bxh6",
+            "Bc8+",
+            "Qb4+"
+          ]
+        },
+        "recentSan": [
+          "Bg5",
+          "h6",
+          "Bf4",
+          "Nxf3",
+          "Rxe7",
+          "c5",
+          "Rxb7+",
+          "Kxb7"
+        ],
+        "immediate": [
+          {
+            "ply": 33,
+            "side": "w",
+            "san": "Rxe7",
+            "uci": "e1e7",
+            "classification": "GOOD",
+            "beforeCp": -591,
+            "afterCp": -609,
+            "lossCp": 18,
+            "captured": "q",
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "d2a5",
+            "engineReplyUci": "f3d2",
+            "opponentChecksOrCaptures": [
+              "Bxe7",
+              "Nxh2",
+              "Nxd2"
+            ]
+          },
+          {
+            "ply": 34,
+            "side": "b",
+            "san": "c5",
+            "uci": "c7c5",
+            "classification": "MISSED_OPPORTUNITY",
+            "beforeCp": 609,
+            "afterCp": -661,
+            "lossCp": 1270,
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "f3d2",
+            "engineReplyUci": "e7b7",
+            "opponentChecksOrCaptures": [
+              "Rxf7",
+              "Rxb7+",
+              "Bxd6+",
+              "Bxh6"
+            ]
+          },
+          {
+            "ply": 35,
+            "side": "w",
+            "san": "Rxb7+",
+            "uci": "e7b7",
+            "classification": "BRILLIANT",
+            "beforeCp": 661,
+            "afterCp": 725,
+            "lossCp": 0,
+            "captured": "b",
+            "check": true,
+            "pieceOffered": true,
+            "engineAlternativeUci": "e7b7",
+            "engineReplyUci": "b8b7",
+            "opponentChecksOrCaptures": [
+              "Kxb7"
+            ]
+          }
+        ],
+        "strategic": [
+          {
+            "ply": 12,
+            "side": "b",
+            "san": "a6",
+            "uci": "a7a6",
+            "classification": "BLUNDER",
+            "beforeCp": -23,
+            "afterCp": -669,
+            "lossCp": 646,
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "e4f6",
+            "engineReplyUci": "d3e4",
+            "opponentChecksOrCaptures": [
+              "dxe4",
+              "Qxe4"
+            ]
+          },
+          {
+            "ply": 13,
+            "side": "w",
+            "san": "Be3",
+            "uci": "c1e3",
+            "classification": "MISSED_OPPORTUNITY",
+            "beforeCp": 669,
+            "afterCp": 18,
+            "lossCp": 651,
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "d3e4",
+            "engineReplyUci": "e4f6",
+            "opponentChecksOrCaptures": [
+              "Nxf2"
+            ]
+          },
+          {
+            "ply": 23,
+            "side": "w",
+            "san": "Na4",
+            "uci": "c3a4",
+            "classification": "BLUNDER",
+            "beforeCp": 48,
+            "afterCp": -470,
+            "lossCp": 518,
+            "check": false,
+            "pieceOffered": true,
+            "engineAlternativeUci": "c1b1",
+            "engineReplyUci": "b5a4",
+            "opponentChecksOrCaptures": [
+              "Qxe3+",
+              "bxa4"
+            ]
+          },
+          {
+            "ply": 27,
+            "side": "w",
+            "san": "Qd2",
+            "uci": "e2d2",
+            "classification": "BEST",
+            "beforeCp": -357,
+            "afterCp": -467,
+            "lossCp": 110,
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "e2d2",
+            "engineReplyUci": "c6e5",
+            "opponentChecksOrCaptures": [
+              "Qxe3"
+            ]
+          }
+        ],
+        "related": null
+      },
+      "procedural": "Una pieza dejó su sitio; la paciencia también ocupa espacio.",
+      "proceduralMs": 0.002975000000105865,
+      "neuralStatus": "PASS",
+      "neuralText": "\"personalidad\":\"Filósofo\",\"intensidad\":2,\"longitud\":\"Breve\",\"partida\":{\"fen\":\"3r1b1",
+      "ready": true,
+      "model": "huggingfacetb-smollm2-360m-instruct",
+      "backend": "wasm",
+      "lastMs": 46542.80000000005,
+      "network": "offline"
+    },
+    {
+      "opening": "d4 d5",
+      "count": 67,
+      "context": {
+        "fen": "r2qk2r/1b3pp1/p1n1pn1p/3p4/1b1p1PN1/PP1B4/1B1N2PP/2RQK2R b Kkq - 0 15",
+        "current": {
+          "ply": 29,
+          "side": "w",
+          "san": "a3",
+          "uci": "a2a3",
+          "classification": "MISTAKE",
+          "beforeCp": -256,
+          "afterCp": -433,
+          "lossCp": 177,
+          "check": false,
+          "pieceOffered": false,
+          "engineAlternativeUci": "g4f6",
+          "engineReplyUci": "b4c3",
+          "opponentChecksOrCaptures": [
+            "Nxg4",
+            "Bxd2+",
+            "Bxa3"
+          ]
+        },
+        "recentSan": [
+          "a6",
+          "Ng4",
+          "cxd4",
+          "Rc1",
+          "Nc6",
+          "f4",
+          "Bb4",
+          "a3"
+        ],
+        "immediate": [
+          {
+            "ply": 26,
+            "side": "b",
+            "san": "Nc6",
+            "uci": "b8c6",
+            "classification": "BEST",
+            "beforeCp": 232,
+            "afterCp": 231,
+            "lossCp": 1,
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "b8c6",
+            "engineReplyUci": "f2f4",
+            "opponentChecksOrCaptures": [
+              "Nxf6+",
+              "Nxh6",
+              "Bxa6",
+              "Bxd4",
+              "Rxc6"
+            ]
+          },
+          {
+            "ply": 27,
+            "side": "w",
+            "san": "f4",
+            "uci": "f2f4",
+            "classification": "BEST",
+            "beforeCp": -231,
+            "afterCp": -274,
+            "lossCp": 43,
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "f2f4",
+            "engineReplyUci": "f8b4",
+            "opponentChecksOrCaptures": [
+              "Nxg4"
+            ]
+          },
+          {
+            "ply": 28,
+            "side": "b",
+            "san": "Bb4",
+            "uci": "f8b4",
+            "classification": "BEST",
+            "beforeCp": 274,
+            "afterCp": 256,
+            "lossCp": 18,
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "f8b4",
+            "engineReplyUci": "g4f6",
+            "opponentChecksOrCaptures": [
+              "Nxf6+",
+              "Nxh6",
+              "Bxa6",
+              "Bxd4",
+              "Rxc6"
+            ]
+          }
+        ],
+        "strategic": [],
+        "related": null
+      },
+      "procedural": "Una puerta se cerró con a3; la paciencia también ocupa espacio.",
+      "proceduralMs": 0.0036260000001675508,
+      "neuralStatus": "PASS",
+      "neuralText": "\"personalidad\":\"Filósofo\",\"intensidad\":2,\"longitud\":\"Breve\",\"partida\":{\"fen\":\"r2qk2",
+      "ready": true,
+      "model": "huggingfacetb-smollm2-360m-instruct",
+      "backend": "wasm",
+      "lastMs": 39171.5,
+      "network": "offline"
+    },
+    {
+      "opening": "c4 e5",
+      "count": 101,
+      "context": {
+        "fen": "r1b1kb1r/ppp1q1p1/1n5p/3PnpN1/P3p3/2N3P1/1P2PPBP/R1BQ1K1R b kq - 1 12",
+        "current": {
+          "ply": 23,
+          "side": "w",
+          "san": "Kf1",
+          "uci": "e1f1",
+          "classification": "BLUNDER",
+          "beforeCp": -31,
+          "afterCp": -635,
+          "lossCp": 604,
+          "check": false,
+          "pieceOffered": false,
+          "engineAlternativeUci": "g5e4",
+          "engineReplyUci": "h6g5",
+          "opponentChecksOrCaptures": [
+            "Qxg5",
+            "Nxd5",
+            "Nxa4",
+            "hxg5"
+          ]
+        },
+        "recentSan": [
+          "e4",
+          "Ng5",
+          "f5",
+          "d5",
+          "Ne5",
+          "a4",
+          "h6",
+          "Kf1"
+        ],
+        "immediate": [
+          {
+            "ply": 20,
+            "side": "b",
+            "san": "Ne5",
+            "uci": "c6e5",
+            "classification": "BEST",
+            "beforeCp": -21,
+            "afterCp": 2,
+            "lossCp": 0,
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "c6e5",
+            "engineReplyUci": "d1d4",
+            "opponentChecksOrCaptures": [
+              "Nxh7",
+              "Ngxe4",
+              "Ncxe4",
+              "Bxe4",
+              "Qa4+"
+            ]
+          },
+          {
+            "ply": 21,
+            "side": "w",
+            "san": "a4",
+            "uci": "a2a4",
+            "classification": "EXCELLENT",
+            "beforeCp": -2,
+            "afterCp": -9,
+            "lossCp": 7,
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "d1d4",
+            "engineReplyUci": "h7h6",
+            "opponentChecksOrCaptures": [
+              "Qxg5",
+              "Nxd5",
+              "Nxa4",
+              "Nf3+",
+              "Nd3+"
+            ]
+          },
+          {
+            "ply": 22,
+            "side": "b",
+            "san": "h6",
+            "uci": "h7h6",
+            "classification": "BEST",
+            "beforeCp": 9,
+            "afterCp": 31,
+            "lossCp": 0,
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "h7h6",
+            "engineReplyUci": "g5e4",
+            "opponentChecksOrCaptures": [
+              "Ngxe4",
+              "Ncxe4",
+              "Bxe4"
+            ]
+          }
+        ],
+        "strategic": [
+          {
+            "ply": 12,
+            "side": "b",
+            "san": "Qe7",
+            "uci": "d8e7",
+            "classification": "BLUNDER",
+            "beforeCp": -9,
+            "afterCp": -574,
+            "lossCp": 565,
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "d5b6",
+            "engineReplyUci": "c3d5",
+            "opponentChecksOrCaptures": [
+              "Nxd5",
+              "Nxe5"
+            ]
+          },
+          {
+            "ply": 13,
+            "side": "w",
+            "san": "d3",
+            "uci": "d2d3",
+            "classification": "BLUNDER",
+            "beforeCp": 574,
+            "afterCp": 64,
+            "lossCp": 510,
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "c3d5",
+            "engineReplyUci": "d5b6",
+            "opponentChecksOrCaptures": [
+              "Nxc3"
+            ]
+          }
+        ],
+        "related": null
+      },
+      "procedural": "Una puerta se cerró con Kf1; decidir es renunciar a otro camino.",
+      "proceduralMs": 0.0027139999997416453,
+      "neuralStatus": "PASS",
+      "neuralText": "\"personalidad\":\"Filósofo\",\"intensidad\":2,\"longitud\":\"Breve\",\"partida\":{\"fen\":\"r1b1kb",
+      "ready": true,
+      "model": "huggingfacetb-smollm2-360m-instruct",
+      "backend": "wasm",
+      "lastMs": 43240.89999999991,
+      "network": "offline"
+    },
+    {
+      "opening": "Nf3 Nf6",
+      "count": 134,
+      "context": {
+        "fen": "rnbqkb1r/pp1n1ppp/8/4p3/2Pp4/N4NP1/PP1P1PBP/R1BQ1RK1 w kq - 0 9",
+        "current": {
+          "ply": 16,
+          "side": "b",
+          "san": "cxd4",
+          "uci": "c5d4",
+          "classification": "BEST",
+          "beforeCp": -46,
+          "afterCp": -39,
+          "lossCp": 0,
+          "captured": "p",
+          "check": false,
+          "pieceOffered": false,
+          "engineAlternativeUci": "c5d4",
+          "engineReplyUci": "d1a4",
+          "opponentChecksOrCaptures": [
+            "Nxd4",
+            "Nxe5"
+          ]
+        },
+        "recentSan": [
+          "O-O",
+          "c5",
+          "e3",
+          "Nfd7",
+          "Na3",
+          "e5",
+          "exd4",
+          "cxd4"
+        ],
+        "immediate": [
+          {
+            "ply": 13,
+            "side": "w",
+            "san": "Na3",
+            "uci": "b1a3",
+            "classification": "MISTAKE",
+            "beforeCp": 191,
+            "afterCp": 36,
+            "lossCp": 155,
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "e3d4",
+            "engineReplyUci": "e6e5",
+            "opponentChecksOrCaptures": [
+              "dxe3"
+            ]
+          },
+          {
+            "ply": 14,
+            "side": "b",
+            "san": "e5",
+            "uci": "e6e5",
+            "classification": "BEST",
+            "beforeCp": -36,
+            "afterCp": -50,
+            "lossCp": 14,
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "e6e5",
+            "engineReplyUci": "e3d4",
+            "opponentChecksOrCaptures": [
+              "exd4",
+              "Nxd4",
+              "Nxe5"
+            ]
+          },
+          {
+            "ply": 15,
+            "side": "w",
+            "san": "exd4",
+            "uci": "e3d4",
+            "classification": "BEST",
+            "beforeCp": 50,
+            "afterCp": 46,
+            "lossCp": 4,
+            "captured": "p",
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "e3d4",
+            "engineReplyUci": "c5d4",
+            "opponentChecksOrCaptures": [
+              "cxd4",
+              "exd4"
+            ]
+          }
+        ],
+        "strategic": [
+          {
+            "ply": 12,
+            "side": "b",
+            "san": "Nfd7",
+            "uci": "f6d7",
+            "classification": "MISTAKE",
+            "beforeCp": -28,
+            "afterCp": -191,
+            "lossCp": 163,
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "b8c6",
+            "engineReplyUci": "e3d4",
+            "opponentChecksOrCaptures": [
+              "exd4",
+              "Nxd4"
+            ]
+          }
+        ],
+        "related": null
+      },
+      "procedural": "Una pieza dejó su sitio; decidir es renunciar a otro camino.",
+      "proceduralMs": 0.0028950000005352194,
+      "neuralStatus": "PASS",
+      "neuralText": "\"personalidad\":\"Filósofo\",\"intensidad\":2,\"longitud\":\"Breve\",\"partida\":{\"fen\":\"rnbqkb1",
+      "ready": true,
+      "model": "huggingfacetb-smollm2-360m-instruct",
+      "backend": "wasm",
+      "lastMs": 40729.80000000005,
+      "network": "offline"
+    },
+    {
+      "opening": "g3 d5",
+      "count": 167,
+      "context": {
+        "fen": "rnbqkb1r/pp2pppp/5n2/3p4/Q7/6P1/PPP1PPBP/RNB1K1NR b KQkq - 2 5",
+        "current": {
+          "ply": 9,
+          "side": "w",
+          "san": "Qa4+",
+          "uci": "d4a4",
+          "classification": "GOOD",
+          "beforeCp": -24,
+          "afterCp": -59,
+          "lossCp": 35,
+          "check": true,
+          "pieceOffered": false,
+          "engineAlternativeUci": "g1f3",
+          "engineReplyUci": "b8c6",
+          "opponentChecksOrCaptures": []
+        },
+        "recentSan": [
+          "d5",
+          "d4",
+          "c5",
+          "Bg2",
+          "cxd4",
+          "Qxd4",
+          "Nf6",
+          "Qa4+"
+        ],
+        "immediate": [
+          {
+            "ply": 6,
+            "side": "b",
+            "san": "cxd4",
+            "uci": "c5d4",
+            "classification": "BEST",
+            "beforeCp": 7,
+            "afterCp": 27,
+            "lossCp": 0,
+            "captured": "p",
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "c5d4",
+            "engineReplyUci": "d1d4",
+            "opponentChecksOrCaptures": [
+              "Bxd5",
+              "Qxd4"
+            ]
+          },
+          {
+            "ply": 7,
+            "side": "w",
+            "san": "Qxd4",
+            "uci": "d1d4",
+            "classification": "BEST",
+            "beforeCp": -27,
+            "afterCp": -24,
+            "lossCp": 0,
+            "captured": "p",
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "d1d4",
+            "engineReplyUci": "g8f6",
+            "opponentChecksOrCaptures": [
+              "Qa5+"
+            ]
+          },
+          {
+            "ply": 8,
+            "side": "b",
+            "san": "Nf6",
+            "uci": "g8f6",
+            "classification": "BEST",
+            "beforeCp": 24,
+            "afterCp": 24,
+            "lossCp": 0,
+            "check": false,
+            "pieceOffered": false,
+            "engineAlternativeUci": "g8f6",
+            "engineReplyUci": "g1f3",
+            "opponentChecksOrCaptures": [
+              "Qxa7",
+              "Qxd5",
+              "Qxf6",
+              "Qa4+",
+              "Bxd5"
+            ]
+          }
+        ],
+        "strategic": [],
+        "related": null
+      },
+      "procedural": "El rey tuvo que escuchar; decidir es renunciar a otro camino.",
+      "proceduralMs": 0.004035999999359774,
+      "neuralStatus": "PASS",
+      "neuralText": "\"personalidad\":\"Filósofo\",\"intensidad\":2,\"longitud\":\"Breve\",\"partida\":{\"fen\":\"rnbqkb1",
+      "ready": true,
+      "model": "huggingfacetb-smollm2-360m-instruct",
+      "backend": "wasm",
+      "lastMs": 38675.200000000186,
+      "network": "offline"
+    }
+  ]
+}
