@@ -8,7 +8,7 @@ export class NeuralRuntime extends EventTarget {
   ready = false
   projectionEligible = false
 
-  async loadModel(model, device) {
+  async loadModel(model, device, { profileGpu = false } = {}) {
     this.unload()
     this.#worker = new Worker(new URL('./neural-worker.js', import.meta.url), { type: 'module' })
     this.#worker.onmessage = ({ data }) => {
@@ -24,7 +24,7 @@ export class NeuralRuntime extends EventTarget {
       this.unload(Error('No se pudo iniciar el runtime neuronal' + detail))
     }
     try {
-      await this.#send('load', { model, device }, 180000)
+      await this.#send('load', { model, device, profileGpu }, 180000)
       this.model = model.id
       this.backend = device
       const smoke = await this.#send('generate', {
@@ -32,7 +32,8 @@ export class NeuralRuntime extends EventTarget {
       }, 45000)
       if (!smoke.text.trim()) throw Error('La prueba de inferencia devolvió texto vacío')
       this.#last = smoke
-      this.projectionEligible = model.projectionQuality !== 'FAIL'
+      this.projectionEligible = model.projectionQuality === 'PASS' &&
+        model.projectionBackends?.includes(device) === true && smoke.ms <= 5000
       this.ready = true
       this.dispatchEvent(new Event('change'))
     } catch (error) {
@@ -45,10 +46,11 @@ export class NeuralRuntime extends EventTarget {
     return this.ready && this.#pending.size > 0
   }
 
-  async generate(messages, maxTokens) {
+  async generate(messages, maxTokens, { interactive = false } = {}) {
     if (this.generating) throw Error('Ya hay una inferencia en curso')
     if (!this.ready) throw Error('Modelo sin cargar')
-    this.#last = await this.#send('generate', { messages, maxTokens }, 90000)
+    if (interactive && !this.projectionEligible) throw Error('Backend sin aceptación para proyectadas en partida')
+    this.#last = await this.#send('generate', { messages, maxTokens }, interactive ? 6000 : 90000)
     return this.#last.text
   }
 
@@ -71,7 +73,8 @@ export class NeuralRuntime extends EventTarget {
   }
 
   metrics() {
-    return { ready: this.ready, model: this.model, backend: this.backend, lastMs: this.#last?.ms }
+    return { ready: this.ready, model: this.model, backend: this.backend, lastMs: this.#last?.ms,
+      gpuDispatches: this.#last?.gpuDispatches, adapter: this.#last?.adapter }
   }
 
   #send(type, payload, timeout) {

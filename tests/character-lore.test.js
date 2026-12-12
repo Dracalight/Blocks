@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { loreContext, mittensOutcome, readLoreJournal, rememberEnding } from '../app/character-lore.js'
-import { narrativeContext, projectionFitsLore, projectionPrompt, unsupportedNotation } from '../app/narrative.js'
+import { conciseProjection, narrativeContext, projectionFitsLore, projectionPrompt, unsupportedNotation } from '../app/narrative.js'
 
 test('canon temático y desenlaces desde la perspectiva de Mittens', () => {
   for (const [move, theme] of [
@@ -16,11 +16,15 @@ test('canon temático y desenlaces desde la perspectiva de Mittens', () => {
   const context = { ...narrativeContext([], null, 'FEN', []), outcome: 'loss',
     lastMove: { san: 'Qh4#', uci: 'd8h4', side: 'b' } }
   const [system, user] = projectionPrompt(context, { mode: 'Filósofo', intensity: 2, length: 'Breve' })
-  assert.match(system.content, /Alba quería su amistad/)
-  assert.match(system.content, /solo por lo que hizo en el tablero/)
-  assert.match(user.content, /el jugador derrotó a Mittens/)
+  assert.match(user.content, /Alba quería su amistad/)
+  assert.match(system.content, /Háblale de tú solo por su ajedrez/)
+  assert.match(user.content, /El jugador me ganó/)
   assert.match(user.content, /Qh4#/)
   assert.doesNotMatch(user.content, /undefined/)
+  assert.equal(conciseProjection('Alba quería su amistad. Perdí nuestra última partida.', [system, user]), '')
+  assert.equal(conciseProjection('No me lo digas. No me lo digas.', [system, user]), '')
+  assert.equal(conciseProjection('Me ganaste. El andén tendrá que esperar.', [system, user]), 'Me ganaste. El andén tendrá que esperar.')
+  assert.doesNotMatch(user.content, /FEN|UCI|cp/)
   assert.deepEqual(unsupportedNotation('Con Qh4# terminó mi espera.', context), [])
   assert.equal(projectionFitsLore('Me ganaste. El andén tendrá que esperar.', context), true)
   assert.equal(projectionFitsLore('Te gané y la estación se quedó atrás.', context), false)

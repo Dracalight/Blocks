@@ -15,15 +15,35 @@ function configureWasm(device) {
   }
 }
 let generator
+let adapterInfo
+let gpuDispatches = 0
+let modelId
+
+async function configureGpu(profileGpu) {
+  const adapter = await self.navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' })
+  if (!adapter) throw Error('WebGPU no ofrece un adaptador al Worker')
+  env.backends.onnx.webgpu.adapter = adapter
+  const { vendor, architecture, description, isFallbackAdapter } = adapter.info ?? {}
+  adapterInfo = { vendor, architecture, description, isFallbackAdapter }
+  if (profileGpu && !adapter.features.has('timestamp-query')) throw Error('WebGPU no ofrece timestamps de ejecución')
+  if (profileGpu) {
+    env.backends.onnx.webgpu.profiling = {
+      mode: 'default', ondata: () => { gpuDispatches++ }
+    }
+  }
+}
 
 self.onmessage = async ({ data }) => {
   const { id } = data
   try {
     if (data.type === 'load') {
-      const { model, device } = data
+      const { model, device, profileGpu } = data
+      modelId = model.id
+      if (device === 'webgpu') await configureGpu(profileGpu)
       configureWasm(device)
       const modelPath = model.id + '-' + model.revision
-      const options = { device, dtype: model.quantization, local_files_only: true }
+      const options = { device, dtype: model.quantization, local_files_only: true,
+        use_external_data_format: model.externalData || false }
       // The library's tokenizer discovery omits absolute local HTTP paths.
       // Read the two verified resources explicitly from our offline namespace.
       const [tokenizerJSON, tokenizerConfig] = await Promise.all(
@@ -43,13 +63,20 @@ self.onmessage = async ({ data }) => {
         throw Error('Se superó el presupuesto de contexto o salida')
       }
       const started = performance.now()
-      const output = await generator(data.messages, {
-        max_new_tokens: data.maxTokens, return_full_text: false
+      const beginDispatches = gpuDispatches
+      const messages = modelId.includes('gemma') && data.messages[0]?.role === 'system'
+        ? [{ role: 'user', content: data.messages.map(message => message.content).join('\n') }]
+        : data.messages
+      const output = await generator(messages, {
+        max_new_tokens: data.maxTokens, return_full_text: false, do_sample: false,
+        no_repeat_ngram_size: 3, repetition_penalty: 1.08,
+        tokenizer_encode_kwargs: { enable_thinking: false }
       })
       const generated = output[0]?.generated_text
       const text = Array.isArray(generated) ? generated.at(-1)?.content : generated
       if (typeof text !== 'string') throw Error('Respuesta del modelo inválida')
-      self.postMessage({ id, result: { text, ms: performance.now() - started } })
+      self.postMessage({ id, result: { text, ms: performance.now() - started,
+        gpuDispatches: gpuDispatches - beginDispatches, adapter: adapterInfo } })
     }
   } catch (error) {
     console.error(error)

@@ -3,7 +3,7 @@ import {search,cancel} from './engine.js'
 import {analyze,project} from './analyzer.js'
 import {inspectHardware} from './hardware.js'
 import {ResourceScheduler} from './resource-scheduler.js'
-import {narrativeContext, projectionFitsLore, projectionPrompt} from './narrative.js'
+import {conciseProjection, narrativeContext, projectionFitsLore, projectionPrompt} from './narrative.js'
 import {characterLore, mittensOutcome, proceduralEnding, readLoreJournal, rememberEnding} from './character-lore.js'
 import {bindModelControls, neural} from './model-controls.js'
 const scheduler = new ResourceScheduler()
@@ -169,7 +169,9 @@ function finishProjection(token, fresh=true){
 function neuralComment(context,token,settings,final=false){
  if($('provider').value!=='Modelo local'||!neural.ready||!neural.projectionEligible)return
  scheduler.background(async signal=>{
-  const phrase=await neural.generate(projectionPrompt(context,settings),settings.length==='Breve'?32:48)
+  const messages=projectionPrompt(context,settings)
+  const output=await neural.generate(messages,settings.length==='Breve'?32:44,{interactive:true})
+  const phrase=conciseProjection(output,messages)
   if(signal.aborted||epoch!==token)return
   if(projectionFitsLore(phrase,context)){
    const text=phrase.trim().slice(0,420)
@@ -280,7 +282,7 @@ $('summarize').onclick=()=>{
  $('summarize').disabled=true
  $('narrative-summary').textContent='Generando resumen…'
  scheduler.background(async signal=>{
-  const result=await neural.generate(messages,56)
+  const result=conciseProjection(await neural.generate(messages,44,{interactive:true}),messages)
   if(token===epoch&&!signal.aborted&&$('mode').value!=='Silencioso')summaryText=projectionFitsLore(result,context)?result.trim().slice(0,600):'La respuesta neuronal no pasó la revisión automática.'
  }).catch(error=>{
   if(token===epoch&&error.name!=='AbortError')summaryText=error.message

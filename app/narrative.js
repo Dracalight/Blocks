@@ -4,7 +4,7 @@ import { characterLore, loreContext } from './character-lore.js'
 // without a ply still contribute to the immediate context.
 export function narrativeContext(rows, current, fen, history) {
   const facts = row => ({
-    ply: row.ply, side: row.color, san: row.move, uci: row.uci,
+    ply: row.ply, side: row.color, piece: row.piece, san: row.move, uci: row.uci,
     classification: row.category, promotion: row.promotion, beforeCp: row.previous, afterCp: row.current,
     lossCp: row.loss, captured: row.capture, check: row.check,
     pieceOffered: Boolean(row.sacrifice),
@@ -26,40 +26,55 @@ export function narrativeContext(rows, current, fen, history) {
   }
 }
 
-export function projectionPrompt(context, { mode, intensity, length, journal, gameId, summary = false }) {
-  const current = context.current
+export function projectionPrompt(context, { mode, length, journal, gameId, summary = false }) {
+  const { current, outcome, lastMove, related } = context
   const lore = loreContext(context, journal, gameId)
-  const result = { win: 'Mittens ganó; el jugador perdió', loss: 'el jugador derrotó a Mittens', draw: 'la partida terminó en tablas' }[context.outcome]
-  const strategic = context.related ?? context.strategic.at(-1)
-  const user = [
-    'Personalidad: ' + mode + '. Intensidad: ' + intensity + '. Longitud: ' + length + '.',
-    current && 'Jugada analizada: ' + current.san + (current.uci ? ' (' + current.uci + ')' : '') + ', ' + current.classification + '.',
-    current && 'Estimación desde el lado que jugó: ' + current.beforeCp + ' a ' + current.afterCp +
-      ' cp. Pérdida: ' + current.lossCp + ' cp.',
-    current?.captured && 'Pieza capturada: ' + current.captured + '.',
-    current?.pieceOffered && 'La mejor respuesta del motor puede capturar la pieza ofrecida.',
-    current?.check && 'La jugada dio jaque.',
-    current?.actualReplySan && 'El rival respondió ' + current.actualReplySan + '.',
-    current?.promotion && 'Promoción registrada: ' + current.promotion + '.',
-    Number.isInteger(strategic?.ply) && 'Memoria del tablero: en media jugada ' + strategic.ply +
-      ' se jugó ' + strategic.san + ' (' + strategic.classification + ').',
-    context.lastMove && 'Última jugada real: ' + context.lastMove.san + ' (' + context.lastMove.uci + ').',
-    result && 'Desenlace confirmado: ' + result + '.',
-    lore.priorOutcome && 'Capítulo previo, desde la perspectiva de Mittens: ' +
-      { win: 'victoria', loss: 'derrota', draw: 'tablas' }[lore.priorOutcome] + '.',
-    'Últimas jugadas: ' + context.recentSan.slice(-4).join(' ') + '.',
-    'Posición en FEN: ' + context.fen + '.',
-    context.result && 'Resultado de la partida: ' + context.result + '.',
-    summary ? 'Escribe dos frases breves de cierre en español.' :
-      'Responde con una frase breve y original en español. Deja implícita la metáfora.'
-  ].filter(Boolean).join('\n')
+  const result = { win: 'Gané la partida', loss: 'El jugador me ganó', draw: 'Empatamos' }[outcome]
+  const pieces = { p: 'peón', n: 'caballo', b: 'alfil', r: 'torre', q: 'dama' }
+  const move = current?.san
+  let event = result && result + (lastMove ? ' tras ' + lastMove.san : '')
+  if (!event && move) {
+    if (current.classification === 'MISSED_OPPORTUNITY') event = 'Con ' + move + ' el jugador dejó escapar una ventaja'
+    else if (current.pieceOffered) event = 'Con ' + move + ' el jugador dejó su ' +
+      (pieces[current.piece] ?? 'pieza') + ' expuesta a captura' +
+      (current.classification === 'BRILLIANT' ? ' y encontró una jugada brillante' : '')
+    else if (current.promotion) event = 'El jugador coronó un peón con ' + move
+    else if (pieces[current.captured]) event = 'El jugador capturó un ' + pieces[current.captured] + ' con ' + move
+    else event = 'El jugador jugó ' + move
+  }
+  const voice = {
+    'Filósofo': 'reflexivo', 'Melancólico': 'nostalgia', 'Competitivo': 'ironía seca',
+    'Humorístico': 'humor sutil', 'Entrenador': 'claridad y calidez'
+  }[mode] ?? 'ironía melancólica'
   return [
-    { role: 'system', content: characterLore.history + ' Recuerdo ficticio de Mittens: ' + lore.memory.fact +
-      ' Habla en primera persona de tu pasado y trata de tú al jugador solo por lo que hizo en el tablero. ' +
-      'Une un hecho comprobado y tu recuerdo con ironía o un doble sentido. No supongas nada de la vida del jugador. ' +
-      'Respeta el desenlace y las SAN exactas. No copies el recuerdo ni expliques la metáfora.' },
-    { role: 'user', content: user }
+    { role: 'system', content: 'Eres Mittens. Escribe en español ' +
+      (summary || length === 'Media' ? 'hasta dos frases' : 'una frase breve') +
+      ' para el jugador. Cruza la jugada real con tu recuerdo de Alba. Háblale de tú solo por su ajedrez. ' +
+      'Habla de tu pasado en primera persona. Deja el doble sentido implícito.' },
+    { role: 'user', content: [
+      'Tablero: ' + (event ?? 'No hay jugada registrada') + '.',
+      related && Number.isInteger(related.ply) && 'Antes el jugador jugó ' + related.san + '.',
+      'Pasado de Mittens: Alba quería su amistad. ' + lore.memory.fact,
+      'Tono: ' + voice + '.'
+    ].filter(Boolean).join('\n') }
   ]
+}
+
+export function conciseProjection(text, messages) {
+  const phrase = text.trim().replace(/^["«“]+|["»”]+$/g, '').trim()
+  const words = value => value.toLocaleLowerCase('es').match(/[\p{L}\p{N}]+/gu) ?? []
+  const tokens = words(phrase)
+  if (tokens.length < 5 || tokens.length > 32 || (phrase.match(/[.!?…]+(?=\s|$)/g) ?? []).length > 2 ||
+      /<[^>]+>|^(tablero|tono|pasado de mittens|respuesta)\s*:/i.test(phrase)) return ''
+  const triples = new Set()
+  const input = messages.map(message => ' ' + words(message.content).join(' ') + ' ')
+  for (let i = 0; i + 2 < tokens.length; i++) {
+    const triple = tokens.slice(i, i + 3).join(' ')
+    if (triples.has(triple)) return ''
+    triples.add(triple)
+    if (i + 6 <= tokens.length && input.some(line => line.includes(' ' + tokens.slice(i, i + 6).join(' ') + ' '))) return ''
+  }
+  return phrase
 }
 
 export function projectionIsProse(text) {

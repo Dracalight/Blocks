@@ -171,3 +171,50 @@ jobs:
         with:
           node-version: '24'
       - run: node scripts/probe-neural-candidates.js
+
+  projection-comparison:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[projection-comparison]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { key: smol-036, repo: HuggingFaceTB/SmolLM2-360M-Instruct, sha: a10cc1512eabd3dde888204e902eca88bddb4951, dtype: q4, device: wasm }
+          - { key: qwen-05, repo: onnx-community/Qwen2.5-0.5B-Instruct, sha: 22942cb7d7ba4cc81bb4673549ca4d4614469b5e, dtype: q4, device: wasm }
+          - { key: qwen-gpu, repo: onnx-community/Qwen3-0.6B-ONNX, sha: 79346d370dfae34801d26993fda9ae2372900fd0, dtype: q4f16, device: webgpu }
+          - { key: smol-17, repo: HuggingFaceTB/SmolLM2-1.7B-Instruct, sha: 31b70e2e869a7173562077fd711b654946d38674, dtype: q4, device: wasm }
+    env:
+      MODEL_REPO: ${{ matrix.repo }}
+      MODEL_SHA: ${{ matrix.sha }}
+      MODEL_DTYPE: ${{ matrix.dtype }}
+      NEXUS_DEVICE: ${{ matrix.device }}
+      NEXUS_REPAIR_AUDIT: '1'
+      NEXUS_NEURAL_EVIDENCE: projection-${{ matrix.key }}.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: node scripts/lock-model.js "$MODEL_REPO" "$MODEL_SHA" "$MODEL_DTYPE" diagnostic
+      - run: |
+          npm ci --ignore-scripts
+          npm run build
+          python -m venv /tmp/nexus-comparison
+          /tmp/nexus-comparison/bin/pip install playwright==1.61.0
+      - name: Generate blind-audit input offline
+        shell: bash
+        run: |
+          python -m http.server 8765 --directory app >/tmp/nexus-comparison.log 2>&1 &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          NEXUS_CHROMIUM="$(command -v google-chrome)" /tmp/nexus-comparison/bin/python tests/neural_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: projection-${{ matrix.key }}
+          path: |
+            projection-*.json
+            MODEL_MANIFEST.json

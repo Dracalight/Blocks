@@ -14,7 +14,7 @@ export async function catalog() {
     Array.isArray(model.files) && model.files.length && model.files.length <= 32 &&
     model.files.every(file =>
       /^(?:onnx\/)?[a-z0-9_.-]+$/i.test(file.path) && !file.path.includes('..') &&
-      /^[a-f0-9]{64}$/.test(file.sha256) && Number.isSafeInteger(file.bytes) && file.bytes > 0 && file.bytes <= 600000000 &&
+      /^[a-f0-9]{64}$/.test(file.sha256) && Number.isSafeInteger(file.bytes) && file.bytes > 0 && file.bytes <= (model.diagnostic && model.projectionQuality !== 'PASS' ? 1600000000 : 600000000) &&
       /^https:\/\/huggingface\.co\/[\w.-]+\/[\w.-]+\/resolve\//.test(file.url) &&
       file.url.endsWith('/resolve/' + model.revision + '/' + file.path)))
 }

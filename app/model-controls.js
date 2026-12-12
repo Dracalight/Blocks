@@ -35,7 +35,7 @@ export async function bindModelControls(canLoad) {
       const bytes = model.files.reduce((sum, file) => sum + file.bytes, 0)
       element('model-info').textContent = Math.ceil(bytes / 1e6) + ' MB · ' + model.license +
         ' · ' + model.quantization + '. ' + model.requirements +
-        (model.projectionQuality === 'FAIL' ? ' Modelo de diagnóstico. Calidad insuficiente para proyectadas en partida.' : '')
+        (model.projectionQuality !== 'PASS' ? ' Modelo de diagnóstico. Sin aceptación para proyectadas en partida.' : '')
     }
   }
 
@@ -72,9 +72,11 @@ export async function bindModelControls(canLoad) {
   })
   load.onclick = () => perform(async model => {
     if (!canLoad()) throw Error('Espera a que finalice la búsqueda de Stockfish.')
-    const device = element('model-device').value
+    let device = element('model-device').value
+    if (device === 'auto') device = model.quantization !== 'q4f16' &&
+      (!navigator.gpu || model.projectionQuality !== 'PASS') ? 'wasm' : 'webgpu'
     status.textContent = 'Cargando y ejecutando una prueba de inferencia…'
-    await neural.loadModel(model, device)
+    await neural.loadModel(model, device, { profileGpu: globalThis.location.hostname === 'localhost' && new URLSearchParams(location.search).get('ort-profile') === '1' })
     status.textContent = 'Inferencia local disponible · ' + device + ' · ' + Math.round(neural.metrics().lastMs) + ' ms'
     if (!neural.projectionEligible) status.textContent += ' · Diagnóstico'
   })
