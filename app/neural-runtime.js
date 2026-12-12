@@ -18,7 +18,10 @@ export class NeuralRuntime extends EventTarget {
       if (data.error) request.reject(Error(data.error))
       else request.resolve(data.result)
     }
-    this.#worker.onerror = () => this.unload(Error('No se pudo iniciar el runtime neuronal'))
+    this.#worker.onerror = event => {
+      const detail = event.message ? ': ' + event.message : ''
+      this.unload(Error('No se pudo iniciar el runtime neuronal' + detail))
+    }
     try {
       await this.#send('load', { model, device }, 180000)
       this.model = model.id

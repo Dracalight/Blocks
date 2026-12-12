@@ -1,9 +1,18 @@
+import { build } from 'esbuild'
+import { fileURLToPath } from 'node:url'
 import { copyFile, mkdir, readdir } from 'node:fs/promises'
 
 const target = new URL('../app/vendor/', import.meta.url)
 await mkdir(target, { recursive: true })
-await copyFile('node_modules/@huggingface/transformers/dist/transformers.web.min.js',
-  new URL('transformers.web.min.js', target))
+await build({
+  entryPoints: ['node_modules/@huggingface/transformers/dist/transformers.web.min.js'],
+  outfile: fileURLToPath(new URL('transformers.web.min.js', target)),
+  bundle: true,
+  minify: true,
+  format: 'esm',
+  platform: 'browser',
+  conditions: ['onnxruntime-web-use-extern-wasm']
+})
 for (const file of await readdir('node_modules/onnxruntime-web/dist')) {
   if (/^ort-wasm-.*\.(wasm|mjs)$/.test(file)) {
     await copyFile('node_modules/onnxruntime-web/dist/' + file, new URL(file, target))

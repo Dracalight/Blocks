@@ -7,6 +7,7 @@ import {narrativeContext, projectionPrompt} from './narrative.js'
 import {bindModelControls, neural} from './model-controls.js'
 const scheduler = new ResourceScheduler()
 let hardware
+let summaryText = ''
 function preemptProjection() {
  scheduler.cancelBackground()
  neural.cancel()
@@ -138,7 +139,7 @@ function comment({row,fen}, token){
  }
 
 }
-function reset(g){scheduler.newGame();elapsed={w:0,b:0};tick=Date.now();epoch++;preemptProjection();cancel();game=g;pending=null;rows=[];end='';selected='';side=$('side').value;showSpeech('Otra posición. Otra posibilidad.');save();run()}
+function reset(g){summaryText='';scheduler.newGame();elapsed={w:0,b:0};tick=Date.now();epoch++;preemptProjection();cancel();game=g;pending=null;rows=[];end='';selected='';side=$('side').value;showSpeech('Otra posición. Otra posibilidad.');save();run()}
 $('fresh').onclick=()=>reset(new Chess());$('retry').onclick=run
 for(const [id,msg] of [['resign','Rendición'],['draw','Tablas acordadas']])$(id).onclick=()=>{if(terminal())return;epoch++;preemptProjection();cancel();pending=null;busy=false;end=msg;game.setHeader('Result',id==='draw'?'1/2-1/2':side==='w'?'0-1':'1-0');save();paint()}
 $('fen').onclick=()=>$('notation').value=game.fen();$('pgn').onclick=()=>$('notation').value=game.pgn()
@@ -146,6 +147,12 @@ $('load').onclick=()=>{try{const g=new Chess(),s=$('notation').value.trim();if(!
 ids.forEach(id=>$(id).onchange=()=>{
  if(['mode','provider','intensity','frequency','length'].includes(id))preemptProjection()
  if($('mode').value==='Silencioso')showSpeech('')
+ if(id==='profile'&&$('profile').value==='Mittens Killer'){
+  $('ms').value=4000
+  $('depth').value=32
+  $('hash').value=hardware?.logicalCores>=6?64:32
+  $('threads').value=hardware?.isolated&&hardware.sharedArrayBuffer?Math.min(4,hardware.logicalCores||1):1
+ }
  save();paint()
 })
 document.addEventListener('visibilitychange',()=>{
@@ -173,6 +180,12 @@ function showReview(){
  const result=rows.length?Math.round(rows.reduce((n,r)=>n+100*Math.exp(-r.loss/150),0)/rows.length):null
  $('caption').textContent=(m?.san||'Inicio')+(row?' · '+row.category:'')+(branchStep?' · Variante '+branchStep:'')
  $('summary').textContent=result===null?'Sin análisis del jugador':'Precisión estimada '+result+'%. Mayor pérdida: '+rows.reduce((a,b)=>a.loss>=b.loss?a:b).move+'.'
+ const final=terminal()
+ const decisive=rows.reduce((a,b)=>!a||a.loss<b.loss?b:a,null)
+ $('strategic-summary').textContent=final&&decisive?
+  final+' · '+rows.filter(row=>row.loss>=100).length+' jugadas con pérdida de 100 cp o más. Mayor pérdida: '+decisive.move+'.':''
+ $('narrative-summary').textContent=summaryText
+ $('summarize').disabled=!final||!rows.length||!neural.ready||$('mode').value==='Silencioso'
  $('alternatives').textContent=row?'Mejor alternativa (UCI) '+(row.best||'—')+' · Pérdida '+row.loss+' cp':''
  const chart=$('evaluation-chart'),ctx=chart.getContext('2d')
  ctx.clearRect(0,0,chart.width,chart.height)
@@ -188,6 +201,26 @@ function showReview(){
  $('diagram').replaceChildren(...pos.board().flatMap((rank,i)=>rank.map((p,j)=>{const el=document.createElement('span');el.className='sq '+((i+j)%2?'dark ':'')+(p?.color==='w'?'white':'');el.textContent=p?glyph[p.type]:'';return el})))
 }
 $('inspect').onclick=()=>{$('ply').max=game.history().length;$('ply').value=$('ply').max;branchStep=0;showReview();$('viewer').showModal()}
+$('summarize').onclick=()=>{
+ const final=terminal()
+ if(!final||!rows.length||!neural.ready||$('mode').value==='Silencioso')return
+ const token=epoch
+ const context=narrativeContext(rows,rows.at(-1),game.fen(),game.history())
+ const facts={...context,result:final,analyzedMoves:rows.length}
+ const [,user]=projectionPrompt(facts,{mode:$('mode').value,intensity:2,length:'Media'})
+ const messages=[
+  {role:'system',content:'Resume esta partida en español usando solo los hechos del JSON. Distingue estimaciones y metáforas de hechos. Si citas jugadas usa las SAN exactas.'},
+  user
+ ]
+ $('summarize').disabled=true
+ $('narrative-summary').textContent='Generando resumen…'
+ scheduler.background(async signal=>{
+  const result=await neural.generate(messages,90)
+  if(token===epoch&&!signal.aborted&&$('mode').value!=='Silencioso')summaryText=result.trim().slice(0,600)
+ }).catch(error=>{
+  if(token===epoch&&error.name!=='AbortError')summaryText=error.message
+ }).finally(()=>{if(token===epoch)showReview()})
+}
 $('closeReview').onclick=()=>$('viewer').close()
 $('ply').oninput=()=>{branchStep=0;showReview()}
 $('variation').onclick=()=>{const i=Number($('ply').value),m=game.history({verbose:true})[i-1],row=rows.find(r=>r.ply===i||r.ply==null&&r.fen===m.before);branchStep=(branchStep+1)%(row.line.length+1);showReview()}
@@ -218,7 +251,7 @@ $('archive-open').onclick=()=>{
  const restored=new Chess()
  try{restored.loadPgn(entry.pgn)}catch{$('archive-status').textContent='PGN archivado inválido.';return}
  epoch++;preemptProjection();cancel()
- game=restored;({side,end,elapsed,rows,pending}=entry);selected='';tick=Date.now()
+ summaryText='';game=restored;({side,end,elapsed,rows,pending}=entry);selected='';tick=Date.now()
  $('side').value=side;save();run()
 }
 refreshArchive()
